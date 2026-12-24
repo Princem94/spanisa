@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spanisa-v35';
+const CACHE_NAME = 'spanisa-v36';
 
 // Core files required for SpaniSA to work offline
 const ASSETS_TO_CACHE = [
@@ -62,7 +62,7 @@ self.addEventListener('fetch', (event) => {
           return networkResponse;
         })
         .catch(() => {
-          return caches.match(event.request).then((cachedResponse) => {
+          return caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
             return cachedResponse || caches.match('./index.html');
           });
         })
@@ -72,7 +72,7 @@ self.addEventListener('fetch', (event) => {
 
   // For images and fonts: serve from cache first to save mobile data
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
+    caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
       if (cachedResponse) {
         return cachedResponse;
       }
