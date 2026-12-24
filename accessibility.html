@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F6F2EA">
+    <meta name="description" content="Accessibility statement for SpaniSA — how we design our offline CV builder for every device and assistive technology.">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Accessibility Statement — SpaniSA</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./cvbuilderlogo.jpg">
+    <link rel="icon" href="./cvbuilderlogo.jpg" type="image/jpeg">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+                <a href="./index.html" class="brand-logo" aria-label="SpaniSA Home">
+          <img src="./cvbuilderlogo.jpg" alt="" class="brand-logo-img" />
+          <span>Spani<span class="brand-accent">SA</span></span>
+        </a>
+        <nav class="nav-links" aria-label="Main Navigation">
+          <a href="./build-cv.html">Build My CV</a>
+          <a href="./privacy.html">Privacy</a>
+          <a href="./accessibility.html" aria-current="page">Accessibility</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="page-container">
+      <div class="section-eyebrow">INCLUSIVE DESIGN</div>
+      <h1 class="page-title">Accessibility statement</h1>
+      <p class="page-intro">
+        SpaniSA is designed so anyone in South Africa can build a clean, professional CV on any phone, tablet or computer—including with screen readers, keyboard navigation and low mobile data.
+      </p>
+
+      <!-- Card 1: Accessibility Features Built Into SpaniSA -->
+      <section class="step-card" aria-labelledby="built-in-heading">
+        <h2 id="built-in-heading" class="card-title">Accessibility features built into SpaniSA</h2>
+        <ul class="policy-list">
+          <li>
+            <strong>Full keyboard &amp; button alternatives:</strong> Every action works without a mouse or drag gesture. In Step 4, you can reorder CV sections using dedicated <strong>Up (&#8593;)</strong> and <strong>Down (&#8595;)</strong> buttons as an alternative to drag-and-drop.
+          </li>
+          <li>
+            <strong>Clear labels and landmarks:</strong> All form inputs, radio cards, step navigation pills and dynamic alerts use semantic HTML, explicit <code>&lt;label&gt;</code> elements and ARIA attributes for screen readers.
+          </li>
+          <li>
+            <strong>High contrast &amp; readable typography:</strong> Dark ink on warm cream and white surfaces meets WCAG AAA contrast standards, using clear system fonts that scale cleanly when you zoom in up to 200%.
+          </li>
+          <li>
+            <strong>Large touch targets:</strong> Buttons, radio cards, step tabs and floating bottom actions are sized for comfortable one-handed tapping on mobile screens.
+          </li>
+          <li>
+            <strong>ATS-readable PDF output:</strong> Every CV template uses a single-column layout with real selectable text rather than images or multi-column tables, making your finished CV readable by both screen readers and job application software.
+          </li>
+        </ul>
+      </section>
+
+            <!-- Card 2: Known Limitations -->
+      <section class="step-card" aria-labelledby="limitations-heading">
+        <h2 id="limitations-heading" class="card-title">Known limitations</h2>
+        <ul class="policy-list">
+          <li>
+            <strong>In-app browsers (WhatsApp, Facebook, code editors):</strong> Some social media or app browsers disable the device's built-in <strong>Save as PDF</strong> print menu. Opening SpaniSA directly in Chrome, Safari, Edge or Firefox resolves this.
+          </li>
+          <li>
+            <strong>PDF dialog layout:</strong> The "Save as PDF" screen is controlled by your phone or computer's operating system and may vary slightly across Android, iOS, Windows and macOS.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Contact Section -->
+      <section class="policy-contact" aria-labelledby="a11y-contact-heading">
+        <h2 id="a11y-contact-heading" class="card-title">Report an accessibility barrier</h2>
+        <p class="page-intro">
+          If any part of SpaniSA is difficult to use with your device or assistive technology, please email
+          <a href="mailto:SitholeT@tuks.co.za">SitholeT@tuks.co.za</a>
+          with the page name and device you are using so we can fix it.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-brand">Spani<span class="brand-accent">SA</span></p>
+        <p class="footer-tagline">
+          Free offline-ready CV builder for South African job seekers. No account. No database. No tracking scripts.
+        </p>
+
+        <nav class="footer-nav" aria-label="Footer Navigation">
+          <ul role="list">
+            <li><a href="./privacy.html">Privacy policy</a></li>
+            <li><a href="./accessibility.html">Accessibility statement</a></li>
+          </ul>
+        </nav>
+
+        <p class="footer-copyright">&copy; 2026 SpaniSA. All rights reserved.</p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+

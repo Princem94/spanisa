@@ -1,0 +1,1828 @@
+// ==========================================================================
+// SPANISA CV BUILDER — LOCAL STORAGE STATE
+// ==========================================================================
+const STORAGE_KEY = 'spanisa_cv_draft';
+
+/**
+ * @returns {Record<string, any>}
+ */
+function loadDraft() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : {};
+  } catch (error) {
+    console.warn('Could not read from localStorage:', error);
+    return {};
+  }
+}
+
+/**
+ * @param {Record<string, any>} updates
+ */
+function saveDraft(updates) {
+  try {
+    const current = loadDraft();
+    const updated = {
+      ...current,
+      ...updates,
+      updatedAt: new Date().toISOString()
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  } catch (error) {
+    console.warn('Could not save to localStorage:', error);
+  }
+}
+
+// ==========================================================================
+// STEP NAVIGATION CONTROLLER
+// ==========================================================================
+/**
+ * @param {number} stepNumber
+ */
+function goToStep(stepNumber) {
+  const targetSection = document.getElementById(`step-${stepNumber}`);
+  if (!targetSection) return;
+
+  const sections = document.querySelectorAll('.builder-step');
+  const pills = document.querySelectorAll('.step-pill');
+
+  sections.forEach((section) => {
+    if (section.id === `step-${stepNumber}`) {
+      section.removeAttribute('hidden');
+    } else {
+      section.setAttribute('hidden', '');
+    }
+  });
+
+  pills.forEach((pill) => {
+    const pillStep = Number(pill.getAttribute('data-step'));
+    if (pillStep === stepNumber) {
+      pill.setAttribute('aria-current', 'step');
+    } else {
+      pill.removeAttribute('aria-current');
+    }
+  });
+
+  if (stepNumber === 3 && typeof window.syncStep3ExperienceState === 'function') {
+    window.syncStep3ExperienceState();
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ==========================================================================
+// INITIALIZE BUILDER ON LOAD
+// ==========================================================================
+document.addEventListener('DOMContentLoaded', () => {
+  const draft = loadDraft();
+
+  /** @type {NodeListOf<HTMLButtonElement>} */
+  const stepPills = document.querySelectorAll('.step-pill');
+  stepPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const targetStep = Number(pill.getAttribute('data-step'));
+      goToStep(targetStep);
+    });
+  });
+
+  // ------------------------------------------------------------------------
+  // STEP 1: INDUSTRY SELECTION & FLOATING BAR
+  // ------------------------------------------------------------------------
+  /** @type {NodeListOf<HTMLInputElement>} */
+  const industryRadios = document.querySelectorAll('input[name="industry"]');
+  /** @type {HTMLInputElement | null} */
+  const customInput = document.querySelector('#custom-industry');
+  /** @type {HTMLButtonElement | null} */
+  const toStep2Btn = document.querySelector('#to-step-2');
+  const floatingBar = document.getElementById('step-1-floating-bar');
+  const floatingLabel = document.getElementById('step-1-floating-label');
+  /** @type {HTMLButtonElement | null} */
+  const toStep2FloatingBtn = document.querySelector('#to-step-2-floating');
+
+  /**
+   * @param {string} industryName
+   */
+  function updateStep1FloatingBar(industryName) {
+    if (!floatingBar || !floatingLabel) return;
+    if (industryName) {
+      floatingLabel.textContent = `Selected: ${industryName}`;
+      floatingBar.removeAttribute('hidden');
+    } else {
+      floatingBar.setAttribute('hidden', '');
+    }
+  }
+
+  if (draft.industry) {
+    const matchingRadio = Array.from(industryRadios).find(
+      (radio) => radio.value === draft.industry
+    );
+    if (matchingRadio) {
+      matchingRadio.checked = true;
+    } else if (customInput) {
+      customInput.value = draft.industry;
+    }
+    updateStep1FloatingBar(draft.industry);
+  }
+
+  industryRadios.forEach((radio) => {
+    radio.addEventListener('change', () => {
+      if (radio.checked) {
+        if (customInput) customInput.value = '';
+        saveDraft({ industry: radio.value, industryType: 'suggested' });
+        updateStep1FloatingBar(radio.value);
+      }
+    });
+  });
+
+  if (customInput) {
+    customInput.addEventListener('input', () => {
+      const typedValue = customInput.value.trim();
+      if (typedValue.length > 0) {
+        industryRadios.forEach((radio) => {
+          radio.checked = false;
+        });
+      }
+      saveDraft({
+        industry: typedValue,
+        industryType: typedValue ? 'custom' : ''
+      });
+      updateStep1FloatingBar(typedValue);
+    });
+  }
+  function handleStep1Continue() {
+    const selectedRadio = Array.from(industryRadios).find((r) => r.checked);
+    const finalIndustry = selectedRadio
+      ? selectedRadio.value
+      : customInput
+        ? customInput.value.trim()
+        : '';
+
+    saveDraft({ industry: finalIndustry });
+    goToStep(2);
+  }
+
+  if (toStep2Btn) {
+    toStep2Btn.addEventListener('click', handleStep1Continue);
+  }
+
+  if (toStep2FloatingBtn) {
+    toStep2FloatingBtn.addEventListener('click', handleStep1Continue);
+  }
+
+  // ------------------------------------------------------------------------
+  // STEP 2: EXPERIENCE LEVEL SELECTION
+  // ------------------------------------------------------------------------
+  /** @type {NodeListOf<HTMLInputElement>} */
+  const levelRadios = document.querySelectorAll('input[name="experienceLevel"]');
+  const step2Error = document.getElementById('step-2-error');
+  /** @type {HTMLButtonElement | null} */
+  const backToStep1Btn = document.querySelector('#back-to-step-1');
+  /** @type {HTMLButtonElement | null} */
+  const toStep3Btn = document.querySelector('#to-step-3');
+
+  if (draft.experienceLevel) {
+    levelRadios.forEach((radio) => {
+      radio.checked = radio.value === draft.experienceLevel;
+    });
+  }
+
+  levelRadios.forEach((radio) => {
+    radio.addEventListener('change', () => {
+      if (radio.checked) {
+        if (step2Error) step2Error.setAttribute('hidden', '');
+        saveDraft({ experienceLevel: radio.value });
+        syncStep3ExperienceState();
+      }
+    });
+  });
+
+  if (backToStep1Btn) {
+    backToStep1Btn.addEventListener('click', () => {
+      goToStep(1);
+    });
+  }
+
+  if (toStep3Btn) {
+    toStep3Btn.addEventListener('click', () => {
+      const selectedLevel = Array.from(levelRadios).find((r) => r.checked);
+      if (!selectedLevel) {
+        if (step2Error) step2Error.removeAttribute('hidden');
+        return;
+      }
+
+      saveDraft({ experienceLevel: selectedLevel.value });
+      syncStep3ExperienceState();
+      goToStep(3);
+    });
+  }
+
+  // ------------------------------------------------------------------------
+  // STEP 3: DYNAMIC TIPS & EXPERIENCE-LEVEL SYNC
+  // ------------------------------------------------------------------------
+  const missingExpBanner = document.getElementById('missing-exp-banner');
+  /** @type {HTMLButtonElement | null} */
+  const jumpToStep2Btn = document.querySelector('#jump-to-step-2');
+  const step3TipText = document.getElementById('step-3-tip-text');
+  const workExpCard = document.getElementById('work-experience-card');
+
+  function syncStep3ExperienceState() {
+    const currentLevel = loadDraft().experienceLevel || '';
+
+    if (missingExpBanner) {
+      if (!currentLevel) {
+        missingExpBanner.removeAttribute('hidden');
+      } else {
+        missingExpBanner.setAttribute('hidden', '');
+      }
+    }
+
+    if (step3TipText) {
+      if (currentLevel === 'entry') {
+        step3TipText.textContent =
+          'No formal job yet? Highlight your Matric or college subjects, school leadership, community volunteering, and practical skills like computer literacy or customer care.';
+      } else if (currentLevel === 'experienced') {
+        step3TipText.textContent =
+          'Add your most recent job or qualification first. Use one line per achievement, and include numbers where you can (e.g. "Served 80+ customers daily").';
+      } else {
+        step3TipText.textContent =
+          'Add your most recent experience or qualification first. Use one line per achievement, and include numbers where you can.';
+      }
+    }
+
+    if (workExpCard) {
+      if (currentLevel === 'entry') {
+        workExpCard.setAttribute('hidden', '');
+      } else {
+        workExpCard.removeAttribute('hidden');
+      }
+    }
+  }
+
+  window.syncStep3ExperienceState = syncStep3ExperienceState;
+
+  if (jumpToStep2Btn) {
+    jumpToStep2Btn.addEventListener('click', () => {
+      goToStep(2);
+    });
+  }
+
+  // ------------------------------------------------------------------------
+  // STEP 3A: PERSONAL DETAILS
+  // ------------------------------------------------------------------------
+  /** @type {HTMLInputElement | null} */
+  const fullNameInput = document.querySelector('#full-name');
+  /** @type {HTMLInputElement | null} */
+  const emailInput = document.querySelector('#email-address');
+  /** @type {HTMLInputElement | null} */
+  const phoneInput = document.querySelector('#phone-number');
+  /** @type {HTMLInputElement | null} */
+  const cityInput = document.querySelector('#city-town');
+
+  if (fullNameInput && draft.fullName) fullNameInput.value = draft.fullName;
+  if (emailInput && draft.email) emailInput.value = draft.email;
+  if (phoneInput && draft.phone) phoneInput.value = draft.phone;
+  if (cityInput && draft.city) cityInput.value = draft.city;
+
+  /** @type {Array<[HTMLInputElement | null, string]>} */
+  const personalFields = [
+    [fullNameInput, 'fullName'],
+    [emailInput, 'email'],
+    [phoneInput, 'phone'],
+    [cityInput, 'city']
+  ];
+
+  personalFields.forEach(([inputEl, key]) => {
+    if (inputEl) {
+      inputEl.addEventListener('input', () => {
+        saveDraft({ [key]: inputEl.value });
+      });
+    }
+  });
+
+
+  // ------------------------------------------------------------------------
+  // STEP 3B: PROFESSIONAL SUMMARY & ENTER-SEPARATED CORE SKILLS
+  // ------------------------------------------------------------------------
+  /** @type {HTMLTextAreaElement | null} */
+  const summaryInput = document.querySelector('#professional-summary');
+  /** @type {HTMLTextAreaElement | null} */
+  const skillsInput = document.querySelector('#core-skills-input');
+  const skillsPreview = document.getElementById('skills-preview');
+
+  /**
+   * @param {string} rawText
+   * @returns {string[]}
+   */
+  function parseSkills(rawText) {
+    const lines = rawText
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
+    return Array.from(new Set(lines));
+  }
+
+  /**
+   * @param {string[]} skillsList
+   */
+  function renderSkillChips(skillsList) {
+    if (!skillsPreview) return;
+
+    if (skillsList.length === 0) {
+      skillsPreview.innerHTML = '<p class="skills-empty-text">No skills added yet.</p>';
+      return;
+    }
+
+    const ul = document.createElement('ul');
+    ul.className = 'skill-chip-list';
+    ul.setAttribute('role', 'list');
+
+    skillsList.forEach((skill) => {
+      const li = document.createElement('li');
+      li.className = 'skill-chip';
+
+      const textSpan = document.createElement('span');
+      textSpan.textContent = skill;
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'skill-chip-remove';
+      removeBtn.setAttribute('aria-label', `Remove ${skill}`);
+      removeBtn.innerHTML = '&times;';
+
+      removeBtn.addEventListener('click', () => {
+        const updatedSkills = skillsList.filter((item) => item !== skill);
+        if (skillsInput) skillsInput.value = updatedSkills.join('\n');
+        saveDraft({ skills: updatedSkills });
+        renderSkillChips(updatedSkills);
+      });
+
+      li.appendChild(textSpan);
+      li.appendChild(removeBtn);
+      ul.appendChild(li);
+    });
+
+    skillsPreview.innerHTML = '';
+    skillsPreview.appendChild(ul);
+  }
+
+  if (summaryInput && draft.summary) summaryInput.value = draft.summary;
+  if (summaryInput) {
+    summaryInput.addEventListener('input', () => {
+      saveDraft({ summary: summaryInput.value });
+    });
+  }
+
+  if (skillsInput && Array.isArray(draft.skills) && draft.skills.length > 0) {
+    skillsInput.value = draft.skills.join('\n');
+    renderSkillChips(draft.skills);
+  }
+
+  if (skillsInput) {
+    skillsInput.addEventListener('input', () => {
+      const parsed = parseSkills(skillsInput.value);
+      saveDraft({ skills: parsed });
+      renderSkillChips(parsed);
+    });
+  }
+
+  // ------------------------------------------------------------------------
+  // HELPER: BUILD LABELED FORM FIELD GROUP
+  // ------------------------------------------------------------------------
+  /**
+   * @param {string} id
+   * @param {string} labelText
+   * @param {string} tagText
+   * @param {string} hintText
+   * @param {'input' | 'textarea'} tagType
+   * @param {string} fieldName
+   * @param {Record<string, string>} [attrs]
+   */
+  function buildFieldGroup(id, labelText, tagText, hintText, tagType, fieldName, attrs = {}) {
+    const group = document.createElement('div');
+    group.className = 'form-group';
+
+    const label = document.createElement('label');
+    label.htmlFor = id;
+    label.className = 'field-label';
+    label.textContent = `${labelText} `;
+
+    const tagSpan = document.createElement('span');
+    tagSpan.className = 'optional-tag';
+    tagSpan.textContent = tagText;
+    label.appendChild(tagSpan);
+    group.appendChild(label);
+
+    if (hintText) {
+      const hint = document.createElement('p');
+      hint.id = `${id}-hint`;
+      hint.className = 'field-hint';
+      hint.textContent = hintText;
+      group.appendChild(hint);
+    }
+
+    const control = document.createElement(tagType);
+    control.id = id;
+    control.className = tagType === 'textarea' ? 'text-input textarea-input' : 'text-input';
+    control.setAttribute('data-field', fieldName);
+    if (hintText) control.setAttribute('aria-describedby', `${id}-hint`);
+
+    Object.entries(attrs).forEach(([k, v]) => control.setAttribute(k, v));
+    group.appendChild(control);
+
+    return { group, control };
+  }
+  // ------------------------------------------------------------------------
+  // STEP 3C: EDUCATION (REPEATABLE QUALIFICATIONS)
+  // ------------------------------------------------------------------------
+  const educationList = document.getElementById('education-list');
+  /** @type {HTMLButtonElement | null} */
+  const addEducationBtn = document.querySelector('#add-education-btn');
+
+  function syncEducationToStorage() {
+    if (!educationList) return;
+    const items = educationList.querySelectorAll('.education-item');
+    /** @type {Array<Record<string, any>>} */
+    const education = [];
+
+    items.forEach((item) => {
+      /** @type {HTMLInputElement | null} */
+      const qualEl = item.querySelector('[data-field="qualification"]');
+      /** @type {HTMLInputElement | null} */
+      const schoolEl = item.querySelector('[data-field="institution"]');
+      /** @type {HTMLInputElement | null} */
+      const startYearEl = item.querySelector('[data-field="startYear"]');
+      /** @type {HTMLInputElement | null} */
+      const endYearEl = item.querySelector('[data-field="endYear"]');
+      /** @type {HTMLTextAreaElement | null} */
+      const detailsEl = item.querySelector('[data-field="details"]');
+
+      education.push({
+        qualification: qualEl ? qualEl.value : '',
+        institution: schoolEl ? schoolEl.value : '',
+        startYear: startYearEl ? startYearEl.value : '',
+        endYear: endYearEl ? endYearEl.value : '',
+        details: detailsEl ? detailsEl.value : ''
+      });
+    });
+
+    saveDraft({ education });
+  }
+
+  function refreshEducationHeadings() {
+    if (!educationList) return;
+    const items = educationList.querySelectorAll('.education-item');
+    items.forEach((item, index) => {
+      const title = item.querySelector('.repeatable-item-title');
+      if (title) title.textContent = `Education ${index + 1}`;
+
+      /** @type {HTMLButtonElement | null} */
+      const removeBtn = item.querySelector('.btn-remove-item');
+      if (removeBtn) {
+        if (items.length === 1) removeBtn.setAttribute('hidden', '');
+        else removeBtn.removeAttribute('hidden');
+      }
+    });
+  }
+
+  /**
+   * @param {Record<string, any>} [eduData]
+   */
+  function createEducationItem(eduData = {}) {
+    if (!educationList) return;
+    const index = educationList.children.length + 1;
+    const uid = `${Date.now()}_${index}`;
+
+    const block = document.createElement('div');
+    block.className = 'repeatable-item education-item';
+
+    const header = document.createElement('div');
+    header.className = 'repeatable-item-header';
+
+    const title = document.createElement('h3');
+    title.className = 'repeatable-item-title';
+    title.textContent = `Education ${index}`;
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'btn-remove-item';
+    removeBtn.textContent = 'Remove';
+
+    header.appendChild(title);
+    header.appendChild(removeBtn);
+    block.appendChild(header);
+
+    const stack = document.createElement('div');
+    stack.className = 'form-stack';
+
+    const qualField = buildFieldGroup(`edu-qual-${uid}`, 'Qualification or grade', '(required)', 'For example: Matric (NSC), Grade 11, N4 Business Management.', 'input', 'qualification', { type: 'text', required: '' });
+    const schoolField = buildFieldGroup(`edu-school-${uid}`, 'School, college or university', '(required)', '', 'input', 'institution', { type: 'text', required: '' });
+    const startField = buildFieldGroup(`edu-start-${uid}`, 'Start year', '(optional)', '', 'input', 'startYear', { type: 'text', inputmode: 'numeric', maxlength: '4' });
+    const endField = buildFieldGroup(`edu-end-${uid}`, 'End year', '(optional)', 'Or the year you expect to finish.', 'input', 'endYear', { type: 'text', inputmode: 'numeric', maxlength: '4' });
+    const detailsField = buildFieldGroup(`edu-details-${uid}`, 'Subjects or details', '(optional)', 'For example: Maths, English, Accounting.', 'textarea', 'details', { rows: '3' });
+
+    stack.appendChild(qualField.group);
+    stack.appendChild(schoolField.group);
+    stack.appendChild(startField.group);
+    stack.appendChild(endField.group);
+    stack.appendChild(detailsField.group);
+    block.appendChild(stack);
+
+    if (eduData.qualification) qualField.control.value = eduData.qualification;
+    if (eduData.institution) schoolField.control.value = eduData.institution;
+    if (eduData.startYear) startField.control.value = eduData.startYear;
+    if (eduData.endYear) endField.control.value = eduData.endYear;
+    if (eduData.details) detailsField.control.value = eduData.details;
+
+    block.querySelectorAll('input, textarea').forEach((field) => {
+      field.addEventListener('input', syncEducationToStorage);
+    });
+
+    removeBtn.addEventListener('click', () => {
+      block.remove();
+      refreshEducationHeadings();
+      syncEducationToStorage();
+    });
+
+    educationList.appendChild(block);
+    refreshEducationHeadings();
+  }
+
+  if (Array.isArray(draft.education) && draft.education.length > 0) {
+    draft.education.forEach((edu) => createEducationItem(edu));
+  } else {
+    createEducationItem();
+  }
+
+  if (addEducationBtn) {
+    addEducationBtn.addEventListener('click', () => {
+      createEducationItem();
+      syncEducationToStorage();
+    });
+  }
+
+  // ------------------------------------------------------------------------
+  // STEP 3D: WORK EXPERIENCE (CONDITIONAL ON STEP 2 + REPEATABLE ROLES)
+  // ------------------------------------------------------------------------
+  const experienceList = document.getElementById('experience-list');
+  /** @type {HTMLButtonElement | null} */
+  const addExperienceBtn = document.querySelector('#add-experience-btn');
+
+  function syncExperienceToStorage() {
+    if (!experienceList) return;
+    const items = experienceList.querySelectorAll('.experience-item');
+    /** @type {Array<Record<string, any>>} */
+    const experience = [];
+
+    items.forEach((item) => {
+      /** @type {HTMLInputElement | null} */
+      const titleEl = item.querySelector('[data-field="jobTitle"]');
+      /** @type {HTMLInputElement | null} */
+      const companyEl = item.querySelector('[data-field="company"]');
+      /** @type {HTMLInputElement | null} */
+      const startEl = item.querySelector('[data-field="startDate"]');
+      /** @type {HTMLInputElement | null} */
+      const endEl = item.querySelector('[data-field="endDate"]');
+      /** @type {HTMLInputElement | null} */
+      const currentEl = item.querySelector('[data-field="isCurrent"]');
+      /** @type {HTMLTextAreaElement | null} */
+      const dutiesEl = item.querySelector('[data-field="duties"]');
+
+      experience.push({
+        jobTitle: titleEl ? titleEl.value : '',
+        company: companyEl ? companyEl.value : '',
+        startDate: startEl ? startEl.value : '',
+        endDate: endEl ? endEl.value : '',
+        isCurrent: currentEl ? currentEl.checked : false,
+        duties: dutiesEl ? dutiesEl.value : ''
+      });
+    });
+
+    saveDraft({ experience });
+  }
+
+  function refreshExperienceHeadings() {
+    if (!experienceList) return;
+    const items = experienceList.querySelectorAll('.experience-item');
+    items.forEach((item, index) => {
+      const title = item.querySelector('.repeatable-item-title');
+      if (title) title.textContent = `Experience ${index + 1}`;
+
+      /** @type {HTMLButtonElement | null} */
+      const removeBtn = item.querySelector('.btn-remove-item');
+      if (removeBtn) {
+        if (items.length === 1) removeBtn.setAttribute('hidden', '');
+        else removeBtn.removeAttribute('hidden');
+      }
+    });
+  }
+
+  /**
+   * @param {Record<string, any>} [expData]
+   */
+  function createExperienceItem(expData = {}) {
+    if (!experienceList) return;
+    const index = experienceList.children.length + 1;
+    const uid = `${Date.now()}_${index}`;
+
+    const block = document.createElement('div');
+    block.className = 'repeatable-item experience-item';
+
+    const header = document.createElement('div');
+    header.className = 'repeatable-item-header';
+
+    const title = document.createElement('h3');
+    title.className = 'repeatable-item-title';
+    title.textContent = `Experience ${index}`;
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'btn-remove-item';
+    removeBtn.textContent = 'Remove';
+
+    header.appendChild(title);
+    header.appendChild(removeBtn);
+    block.appendChild(header);
+
+    const stack = document.createElement('div');
+    stack.className = 'form-stack';
+
+    const titleField = buildFieldGroup(`exp-title-${uid}`, 'Job title or role', '(required)', 'For example: Cashier, Call Centre Agent, Security Officer.', 'input', 'jobTitle', { type: 'text', required: '' });
+    const companyField = buildFieldGroup(`exp-company-${uid}`, 'Company or organisation', '(required)', '', 'input', 'company', { type: 'text', required: '' });
+    const startField = buildFieldGroup(`exp-start-${uid}`, 'Start date', '(required)', 'For example: Jan 2024', 'input', 'startDate', { type: 'text', required: '' });
+    const endField = buildFieldGroup(`exp-end-${uid}`, 'End date', '(optional)', 'For example: Nov 2025', 'input', 'endDate', { type: 'text' });
+
+    const currentLabel = document.createElement('label');
+    currentLabel.className = 'checkbox-label';
+    const currentCheckbox = document.createElement('input');
+    currentCheckbox.type = 'checkbox';
+    currentCheckbox.setAttribute('data-field', 'isCurrent');
+    const currentSpan = document.createElement('span');
+    currentSpan.textContent = 'I currently work here';
+    currentLabel.appendChild(currentCheckbox);
+    currentLabel.appendChild(currentSpan);
+    endField.group.appendChild(currentLabel);
+
+    const dutiesField = buildFieldGroup(`exp-duties-${uid}`, 'Main duties and achievements', '(required)', 'Press Enter after each point (one per line).', 'textarea', 'duties', { rows: '4', required: '' });
+
+    stack.appendChild(titleField.group);
+    stack.appendChild(companyField.group);
+    stack.appendChild(startField.group);
+    stack.appendChild(endField.group);
+    stack.appendChild(dutiesField.group);
+    block.appendChild(stack);
+
+    if (expData.jobTitle) titleField.control.value = expData.jobTitle;
+    if (expData.company) companyField.control.value = expData.company;
+    if (expData.startDate) startField.control.value = expData.startDate;
+    if (expData.endDate) endField.control.value = expData.endDate;
+    if (expData.duties) dutiesField.control.value = expData.duties;
+
+    if (expData.isCurrent) {
+      currentCheckbox.checked = true;
+      endField.control.value = 'Present';
+      endField.control.disabled = true;
+    }
+
+    currentCheckbox.addEventListener('change', () => {
+      if (currentCheckbox.checked) {
+        endField.control.value = 'Present';
+        endField.control.disabled = true;
+      } else {
+        endField.control.value = '';
+        endField.control.disabled = false;
+      }
+      syncExperienceToStorage();
+    });
+
+    block.querySelectorAll('input, textarea').forEach((field) => {
+      field.addEventListener('input', syncExperienceToStorage);
+    });
+
+    removeBtn.addEventListener('click', () => {
+      block.remove();
+      refreshExperienceHeadings();
+      syncExperienceToStorage();
+    });
+
+    experienceList.appendChild(block);
+    refreshExperienceHeadings();
+  }
+
+  syncStep3ExperienceState();
+  if (Array.isArray(draft.experience) && draft.experience.length > 0) {
+    draft.experience.forEach((exp) => createExperienceItem(exp));
+  } else {
+    createExperienceItem();
+  }
+
+  if (addExperienceBtn) {
+    addExperienceBtn.addEventListener('click', () => {
+      createExperienceItem();
+      syncExperienceToStorage();
+    });
+  }
+  // ------------------------------------------------------------------------
+  // STEP 3E: LANGUAGES (12 OFFICIAL SA LANGUAGES + PROFICIENCY)
+  // ------------------------------------------------------------------------
+  const SA_LANGUAGES = [
+    'English', 'isiZulu', 'isiXhosa', 'Afrikaans', 'Sepedi',
+    'Setswana', 'Sesotho', 'Xitsonga', 'siSwati', 'Tshivenda',
+    'isiNdebele', 'South African Sign Language (SASL)', 'Other'
+  ];
+
+  const PROFICIENCY_LEVELS = [
+    'Home language (Native)',
+    'Fluent (Speak, read & write)',
+    'Conversational (Everyday speaking)',
+    'Basic'
+  ];
+
+  const languagesList = document.getElementById('languages-list');
+  /** @type {HTMLButtonElement | null} */
+  const addLanguageBtn = document.querySelector('#add-language-btn');
+
+  function syncLanguagesToStorage() {
+    if (!languagesList) return;
+    const items = languagesList.querySelectorAll('.language-item');
+    /** @type {Array<{ language: string, customLanguage: string, proficiency: string }>} */
+    const languages = [];
+
+    items.forEach((item) => {
+      /** @type {HTMLSelectElement | null} */
+      const langSelect = item.querySelector('[data-field="language"]');
+      /** @type {HTMLInputElement | null} */
+      const customInput = item.querySelector('[data-field="customLanguage"]');
+      /** @type {HTMLSelectElement | null} */
+      const levelSelect = item.querySelector('[data-field="proficiency"]');
+
+      const selectedLang = langSelect ? langSelect.value : '';
+      const customName = customInput ? customInput.value.trim() : '';
+
+      languages.push({
+        language: selectedLang === 'Other' && customName ? customName : selectedLang,
+        customLanguage: customName,
+        proficiency: levelSelect ? levelSelect.value : ''
+      });
+    });
+
+    saveDraft({ languages });
+  }
+
+  function refreshLanguageHeadings() {
+    if (!languagesList) return;
+    const items = languagesList.querySelectorAll('.language-item');
+    items.forEach((item, index) => {
+      const title = item.querySelector('.repeatable-item-title');
+      if (title) title.textContent = `Language ${index + 1}`;
+
+      /** @type {HTMLButtonElement | null} */
+      const removeBtn = item.querySelector('.btn-remove-item');
+      if (removeBtn) {
+        if (items.length === 1) removeBtn.setAttribute('hidden', '');
+        else removeBtn.removeAttribute('hidden');
+      }
+    });
+  }
+
+  /**
+   * @param {{ language?: string, customLanguage?: string, proficiency?: string }} [langData]
+   */
+  function createLanguageItem(langData = {}) {
+    if (!languagesList) return;
+    const index = languagesList.children.length + 1;
+    const uid = `${Date.now()}_${index}`;
+
+    const block = document.createElement('div');
+    block.className = 'repeatable-item language-item';
+
+    const header = document.createElement('div');
+    header.className = 'repeatable-item-header';
+
+    const title = document.createElement('h3');
+    title.className = 'repeatable-item-title';
+    title.textContent = `Language ${index}`;
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'btn-remove-item';
+    removeBtn.textContent = 'Remove';
+
+    header.appendChild(title);
+    header.appendChild(removeBtn);
+    block.appendChild(header);
+
+    const stack = document.createElement('div');
+    stack.className = 'form-stack';
+
+    const langGroup = document.createElement('div');
+    langGroup.className = 'form-group';
+    const langLabel = document.createElement('label');
+    langLabel.htmlFor = `lang-select-${uid}`;
+    langLabel.className = 'field-label';
+    langLabel.innerHTML = 'Language <span class="optional-tag">(optional)</span>';
+
+    const langSelect = document.createElement('select');
+    langSelect.id = `lang-select-${uid}`;
+    langSelect.className = 'text-input select-input';
+    langSelect.setAttribute('data-field', 'language');
+    langSelect.innerHTML = '<option value="">Choose a language</option>' +
+      SA_LANGUAGES.map((l) => `<option value="${l}">${l}</option>`).join('');
+
+    langGroup.appendChild(langLabel);
+    langGroup.appendChild(langSelect);
+
+    const customGroup = document.createElement('div');
+    customGroup.className = 'form-group';
+    customGroup.setAttribute('hidden', '');
+    const customLabel = document.createElement('label');
+    customLabel.htmlFor = `lang-custom-${uid}`;
+    customLabel.className = 'field-label';
+    customLabel.textContent = 'Specify language';
+
+    const customInput = document.createElement('input');
+    customInput.type = 'text';
+    customInput.id = `lang-custom-${uid}`;
+    customInput.className = 'text-input';
+    customInput.setAttribute('data-field', 'customLanguage');
+    customInput.placeholder = 'For example: Portuguese, Shona, French';
+    customGroup.appendChild(customLabel);
+    customGroup.appendChild(customInput);
+
+    const levelGroup = document.createElement('div');
+    levelGroup.className = 'form-group';
+    const levelLabel = document.createElement('label');
+    levelLabel.htmlFor = `lang-level-${uid}`;
+    levelLabel.className = 'field-label';
+    levelLabel.innerHTML = 'Proficiency <span class="optional-tag">(optional)</span>';
+
+    const levelSelect = document.createElement('select');
+    levelSelect.id = `lang-level-${uid}`;
+    levelSelect.className = 'text-input select-input';
+    levelSelect.setAttribute('data-field', 'proficiency');
+    levelSelect.innerHTML = '<option value="">Select level</option>' +
+      PROFICIENCY_LEVELS.map((lvl) => `<option value="${lvl}">${lvl}</option>`).join('');
+
+    levelGroup.appendChild(levelLabel);
+    levelGroup.appendChild(levelSelect);
+
+    stack.appendChild(langGroup);
+    stack.appendChild(customGroup);
+    stack.appendChild(levelGroup);
+    block.appendChild(stack);
+
+    if (langData.language) {
+      if (SA_LANGUAGES.includes(langData.language) && langData.language !== 'Other') {
+        langSelect.value = langData.language;
+      } else {
+        langSelect.value = 'Other';
+        customGroup.removeAttribute('hidden');
+        customInput.value = langData.customLanguage || langData.language;
+      }
+    }
+    if (langData.proficiency) levelSelect.value = langData.proficiency;
+
+    langSelect.addEventListener('change', () => {
+      if (langSelect.value === 'Other') {
+        customGroup.removeAttribute('hidden');
+        customInput.focus();
+      } else {
+        customGroup.setAttribute('hidden', '');
+        customInput.value = '';
+      }
+      syncLanguagesToStorage();
+    });
+
+    customInput.addEventListener('input', syncLanguagesToStorage);
+    levelSelect.addEventListener('change', syncLanguagesToStorage);
+
+    removeBtn.addEventListener('click', () => {
+      block.remove();
+      refreshLanguageHeadings();
+      syncLanguagesToStorage();
+    });
+
+    languagesList.appendChild(block);
+    refreshLanguageHeadings();
+  }
+
+  if (Array.isArray(draft.languages) && draft.languages.length > 0) {
+    draft.languages.forEach((lang) => createLanguageItem(lang));
+  } else {
+    createLanguageItem();
+  }
+
+  if (addLanguageBtn) {
+    addLanguageBtn.addEventListener('click', () => {
+      createLanguageItem();
+      syncLanguagesToStorage();
+    });
+  }
+  // ------------------------------------------------------------------------
+  // STEP 3F: OPTIONAL SECTIONS (LEADERSHIP, PROJECTS, CERTIFICATES)
+  // ------------------------------------------------------------------------
+  /**
+   * @param {{
+   *   listId: string,
+   *   addBtnId: string,
+   *   itemClass: string,
+   *   itemTitlePrefix: string,
+   *   storageKey: string,
+   *   fields: Array<{ name: string, label: string, tag: string, hint: string, type: 'input' | 'textarea', attrs?: Record<string, string> }>
+   * }} config
+   */
+  function setupOptionalRepeatableSection(config) {
+    const listEl = document.getElementById(config.listId);
+    /** @type {HTMLButtonElement | null} */
+    const addBtn = document.querySelector(`#${config.addBtnId}`);
+
+    function syncToStorage() {
+      if (!listEl) return;
+      const items = listEl.querySelectorAll(`.${config.itemClass}`);
+      /** @type {Array<Record<string, string>>} */
+      const records = [];
+
+      items.forEach((item) => {
+        /** @type {Record<string, string>} */
+        const entry = {};
+        config.fields.forEach((f) => {
+          /** @type {HTMLInputElement | HTMLTextAreaElement | null} */
+          const el = item.querySelector(`[data-field="${f.name}"]`);
+          entry[f.name] = el ? el.value : '';
+        });
+        records.push(entry);
+      });
+
+      saveDraft({ [config.storageKey]: records });
+    }
+
+    function refreshHeadings() {
+      if (!listEl) return;
+      const items = listEl.querySelectorAll(`.${config.itemClass}`);
+      items.forEach((item, idx) => {
+        const title = item.querySelector('.repeatable-item-title');
+        if (title) title.textContent = `${config.itemTitlePrefix} ${idx + 1}`;
+      });
+    }
+
+    /**
+     * @param {Record<string, string>} [existingData]
+     */
+    function createItem(existingData = {}) {
+      if (!listEl) return;
+      const index = listEl.children.length + 1;
+      const uid = `${Date.now()}_${Math.floor(Math.random() * 1000)}_${index}`;
+
+      const block = document.createElement('div');
+      block.className = `repeatable-item ${config.itemClass}`;
+
+      const header = document.createElement('div');
+      header.className = 'repeatable-item-header';
+
+      const title = document.createElement('h3');
+      title.className = 'repeatable-item-title';
+      title.textContent = `${config.itemTitlePrefix} ${index}`;
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'btn-remove-item';
+      removeBtn.textContent = 'Remove';
+
+      header.appendChild(title);
+      header.appendChild(removeBtn);
+      block.appendChild(header);
+
+      const stack = document.createElement('div');
+      stack.className = 'form-stack';
+
+      config.fields.forEach((f) => {
+        const built = buildFieldGroup(
+          `${config.storageKey}-${f.name}-${uid}`,
+          f.label,
+          f.tag,
+          f.hint,
+          f.type,
+          f.name,
+          f.attrs || {}
+        );
+        if (existingData[f.name]) built.control.value = existingData[f.name];
+        built.control.addEventListener('input', syncToStorage);
+        stack.appendChild(built.group);
+      });
+
+      block.appendChild(stack);
+
+      removeBtn.addEventListener('click', () => {
+        block.remove();
+        refreshHeadings();
+        syncToStorage();
+      });
+
+      listEl.appendChild(block);
+      refreshHeadings();
+    }
+
+    if (Array.isArray(draft[config.storageKey]) && draft[config.storageKey].length > 0) {
+      draft[config.storageKey].forEach((entry) => createItem(entry));
+    }
+
+    if (addBtn) {
+      addBtn.addEventListener('click', () => {
+        createItem();
+        syncToStorage();
+      });
+    }
+
+    return syncToStorage;
+  }
+
+  const syncLeadershipToStorage = setupOptionalRepeatableSection({
+    listId: 'leadership-list',
+    addBtnId: 'add-leadership-btn',
+    itemClass: 'leadership-item',
+    itemTitlePrefix: 'Leadership role',
+    storageKey: 'leadership',
+    fields: [
+      { name: 'role', label: 'Role', tag: '(required)', hint: 'For example: Team Leader, SRC member, Netball captain.', type: 'input', attrs: { type: 'text', required: '' } },
+      { name: 'organisation', label: 'Organisation, school or group', tag: '(optional)', hint: '', type: 'input', attrs: { type: 'text' } },
+      { name: 'startDate', label: 'Start date', tag: '(optional)', hint: 'For example: Jan 2023', type: 'input', attrs: { type: 'text' } },
+      { name: 'endDate', label: 'End date', tag: '(optional)', hint: 'Leave empty if you are still in this role.', type: 'input', attrs: { type: 'text' } },
+      { name: 'achievements', label: 'What you led or achieved', tag: '(optional)', hint: 'One point per line.', type: 'textarea', attrs: { rows: '3' } }
+    ]
+  });
+
+  const syncProjectsToStorage = setupOptionalRepeatableSection({
+    listId: 'projects-list',
+    addBtnId: 'add-project-btn',
+    itemClass: 'project-item',
+    itemTitlePrefix: 'Project',
+    storageKey: 'projects',
+    fields: [
+      { name: 'title', label: 'Project name', tag: '(required)', hint: 'For example: Community Clean-Up Drive, Matric Science Expo.', type: 'input', attrs: { type: 'text', required: '' } },
+      { name: 'context', label: 'Where or when you did it', tag: '(optional)', hint: 'For example: Grade 12 CAT Project, 2024', type: 'input', attrs: { type: 'text' } },
+      { name: 'description', label: 'What you built or achieved', tag: '(optional)', hint: 'One point per line.', type: 'textarea', attrs: { rows: '3' } }
+    ]
+  });
+
+  const syncCertificatesToStorage = setupOptionalRepeatableSection({
+    listId: 'certificates-list',
+    addBtnId: 'add-certificate-btn',
+    itemClass: 'certificate-item',
+    itemTitlePrefix: 'Certificate',
+    storageKey: 'certificates',
+    fields: [
+      { name: 'name', label: 'Certificate, course or licence', tag: '(required)', hint: 'For example: Code 10 Driver’s Licence, PSIRA Grade C, First Aid Level 1.', type: 'input', attrs: { type: 'text', required: '' } },
+      { name: 'issuer', label: 'Provider or authority', tag: '(optional)', hint: 'For example: DLTC, PSIRA, St John Ambulance.', type: 'input', attrs: { type: 'text' } },
+      { name: 'year', label: 'Year obtained', tag: '(optional)', hint: 'For example: 2024', type: 'input', attrs: { type: 'text', inputmode: 'numeric', maxlength: '4' } }
+    ]
+  });
+
+  // ------------------------------------------------------------------------
+  // STEP 3G: REFERENCES (RADIO MODE + LIST WITH TRASH REMOVE BUTTON)
+  // ------------------------------------------------------------------------
+  /** @type {NodeListOf<HTMLInputElement>} */
+  const refModeRadios = document.querySelectorAll('input[name="referenceMode"]');
+  const refDetailsWrapper = document.getElementById('references-details-wrapper');
+  const referencesList = document.getElementById('references-list');
+  /** @type {HTMLButtonElement | null} */
+  const addReferenceBtn = document.querySelector('#add-reference-btn');
+
+  function syncReferencesToStorage() {
+    if (!referencesList) return;
+    const items = referencesList.querySelectorAll('.reference-item');
+    /** @type {Array<{ name: string, jobTitle: string, company: string, contact: string }>} */
+    const references = [];
+
+    items.forEach((item) => {
+      /** @type {HTMLInputElement | null} */
+      const nameEl = item.querySelector('[data-field="name"]');
+      /** @type {HTMLInputElement | null} */
+      const titleEl = item.querySelector('[data-field="jobTitle"]');
+      /** @type {HTMLInputElement | null} */
+      const companyEl = item.querySelector('[data-field="company"]');
+      /** @type {HTMLInputElement | null} */
+      const contactEl = item.querySelector('[data-field="contact"]');
+
+      references.push({
+        name: nameEl ? nameEl.value : '',
+        jobTitle: titleEl ? titleEl.value : '',
+        company: companyEl ? companyEl.value : '',
+        contact: contactEl ? contactEl.value : ''
+      });
+    });
+
+    const checkedRadio = Array.from(refModeRadios).find((r) => r.checked);
+    saveDraft({
+      referenceMode: checkedRadio ? checkedRadio.value : 'request',
+      references
+    });
+  }
+
+  function refreshReferenceHeadings() {
+    if (!referencesList) return;
+    const items = referencesList.querySelectorAll('.reference-item');
+    items.forEach((item, idx) => {
+      const num = idx + 1;
+      const title = item.querySelector('.repeatable-item-title');
+      if (title) title.textContent = `Reference ${num}`;
+      const labelSpan = item.querySelector('.remove-ref-text');
+      if (labelSpan) labelSpan.textContent = `Remove reference ${num}`;
+    });
+  }
+
+  /**
+   * @param {{ name?: string, jobTitle?: string, company?: string, contact?: string }} [refData]
+   */
+  function createReferenceItem(refData = {}) {
+    if (!referencesList) return;
+    const index = referencesList.children.length + 1;
+    const uid = `${Date.now()}_${Math.floor(Math.random() * 1000)}_${index}`;
+
+    const block = document.createElement('div');
+    block.className = 'repeatable-item reference-item';
+
+    const header = document.createElement('div');
+    header.className = 'repeatable-item-header';
+
+    const title = document.createElement('h3');
+    title.className = 'repeatable-item-title';
+    title.textContent = `Reference ${index}`;
+
+    header.appendChild(title);
+    block.appendChild(header);
+
+    const stack = document.createElement('div');
+    stack.className = 'form-stack';
+
+    const nameField = buildFieldGroup(`ref-name-${uid}`, 'Full name', '(required)', '', 'input', 'name', { type: 'text', required: '' });
+    const titleField = buildFieldGroup(`ref-title-${uid}`, 'Job title', '(optional)', '', 'input', 'jobTitle', { type: 'text' });
+    const companyField = buildFieldGroup(`ref-company-${uid}`, 'Company or organisation', '(optional)', '', 'input', 'company', { type: 'text' });
+    const contactField = buildFieldGroup(`ref-contact-${uid}`, 'Phone or email', '(required)', '', 'input', 'contact', { type: 'text', required: '' });
+
+    stack.appendChild(nameField.group);
+    stack.appendChild(titleField.group);
+    stack.appendChild(companyField.group);
+    stack.appendChild(contactField.group);
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'btn-remove-outline';
+    removeBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg><span class="remove-ref-text">Remove reference ${index}</span>`;
+
+    stack.appendChild(removeBtn);
+    block.appendChild(stack);
+
+    if (refData.name) nameField.control.value = refData.name;
+    if (refData.jobTitle) titleField.control.value = refData.jobTitle;
+    if (refData.company) companyField.control.value = refData.company;
+    if (refData.contact) contactField.control.value = refData.contact;
+
+    block.querySelectorAll('input').forEach((field) => {
+      field.addEventListener('input', syncReferencesToStorage);
+    });
+
+    removeBtn.addEventListener('click', () => {
+      block.remove();
+      refreshReferenceHeadings();
+      if (referencesList.children.length === 0 && refDetailsWrapper) {
+        refDetailsWrapper.setAttribute('hidden', '');
+        refModeRadios.forEach((r) => {
+          r.checked = r.value === 'request';
+        });
+      }
+      syncReferencesToStorage();
+    });
+
+    referencesList.appendChild(block);
+    refreshReferenceHeadings();
+  }
+
+  /**
+   * @param {string} mode
+   */
+  function applyReferenceMode(mode) {
+    if (!refDetailsWrapper || !referencesList) return;
+    if (mode === 'list') {
+      refDetailsWrapper.removeAttribute('hidden');
+      if (referencesList.children.length === 0) {
+        createReferenceItem();
+      }
+    } else {
+      refDetailsWrapper.setAttribute('hidden', '');
+    }
+    syncReferencesToStorage();
+  }
+
+  const savedRefMode = draft.referenceMode === 'list' ? 'list' : 'request';
+  refModeRadios.forEach((radio) => {
+    radio.checked = radio.value === savedRefMode;
+    radio.addEventListener('change', () => {
+      if (radio.checked) applyReferenceMode(radio.value);
+    });
+  });
+
+  if (Array.isArray(draft.references) && draft.references.length > 0) {
+    draft.references.forEach((ref) => createReferenceItem(ref));
+  }
+  applyReferenceMode(savedRefMode);
+
+  if (addReferenceBtn) {
+    addReferenceBtn.addEventListener('click', () => {
+      createReferenceItem();
+      syncReferencesToStorage();
+    });
+  }
+
+  // ------------------------------------------------------------------------
+  // STEP 3 VALIDATION & NAVIGATION BUTTONS
+  // ------------------------------------------------------------------------
+  const step3Section = document.getElementById('step-3');
+  const step3Error = document.getElementById('step-3-error');
+  /** @type {HTMLButtonElement | null} */
+  const backToStep2Btn = document.querySelector('#back-to-step-2');
+  /** @type {HTMLButtonElement | null} */
+  const toStep4Btn = document.querySelector('#to-step-4');
+
+  if (step3Section) {
+    step3Section.addEventListener('input', (event) => {
+      const target = /** @type {HTMLElement} */ (event.target);
+      if (target && target.classList.contains('input-invalid')) {
+        target.classList.remove('input-invalid');
+      }
+      if (step3Error && !step3Section.querySelector('.input-invalid')) {
+        step3Error.setAttribute('hidden', '');
+      }
+    });
+  }
+
+  /**
+   * @returns {boolean}
+   */
+  function validateStep3() {
+    if (!step3Section) return true;
+    /** @type {NodeListOf<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>} */
+    const requiredFields = step3Section.querySelectorAll('[required]');
+    /** @type {HTMLElement | null} */
+    let firstInvalidField = null;
+
+    requiredFields.forEach((field) => {
+      if (field.closest('[hidden]')) {
+        field.classList.remove('input-invalid');
+        return;
+      }
+
+      if (!field.value.trim()) {
+        field.classList.add('input-invalid');
+        if (!firstInvalidField) firstInvalidField = field;
+      } else {
+        field.classList.remove('input-invalid');
+      }
+    });
+
+    if (firstInvalidField) {
+      if (step3Error) step3Error.removeAttribute('hidden');
+      firstInvalidField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      firstInvalidField.focus();
+      return false;
+    }
+
+    if (step3Error) step3Error.setAttribute('hidden', '');
+    return true;
+  }
+
+  if (backToStep2Btn) {
+    backToStep2Btn.addEventListener('click', () => {
+      syncEducationToStorage();
+      syncExperienceToStorage();
+      syncLanguagesToStorage();
+      syncLeadershipToStorage();
+      syncProjectsToStorage();
+      syncCertificatesToStorage();
+      syncReferencesToStorage();
+      goToStep(2);
+    });
+  }
+
+  if (toStep4Btn) {
+    toStep4Btn.addEventListener('click', () => {
+      syncEducationToStorage();
+      syncExperienceToStorage();
+      syncLanguagesToStorage();
+      syncLeadershipToStorage();
+      syncProjectsToStorage();
+      syncCertificatesToStorage();
+      syncReferencesToStorage();
+      if (!validateStep3()) return;
+      goToStep(4);
+    });
+  }
+
+    /* ==========================================================================
+     STEP 4: PREVIEW, TEMPLATE SWITCHER, SECTION ORDER & PDF DOWNLOAD
+     ========================================================================== */
+  const SECTION_LABELS = {
+    summary: 'Professional Summary',
+    skills: 'Core Skills',
+    experience: 'Work Experience',
+    education: 'Education',
+    leadership: 'Leadership & Activities',
+    projects: 'Projects & Volunteering',
+    certifications: 'Certificates & Licences',
+    languages: 'Languages',
+    references: 'References'
+  };
+
+  let sectionOrder = [
+    'summary',
+    'skills',
+    'experience',
+    'education',
+    'leadership',
+    'projects',
+    'certifications',
+    'languages',
+    'references'
+  ];
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function collectCvData() {
+    const d = loadDraft();
+
+    const fullName = (d.fullName || '').trim();
+    const contactParts = [d.city, d.phone, d.email]
+      .map((v) => (v || '').trim())
+      .filter(Boolean);
+
+    const summary = (d.summary || '').trim();
+    const skillsList = Array.isArray(d.skills)
+      ? d.skills.map((s) => s.trim()).filter(Boolean)
+      : [];
+
+    const experience = (Array.isArray(d.experience) ? d.experience : [])
+      .map((item) => {
+        const end = item.isCurrent ? 'Present' : (item.endDate || '').trim();
+        return {
+          title: (item.jobTitle || '').trim(),
+          company: (item.company || '').trim(),
+          start: (item.startDate || '').trim(),
+          end,
+          bullets: (item.duties || '')
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter(Boolean)
+        };
+      })
+      .filter((item) => item.title || item.company || item.bullets.length);
+
+    const education = (Array.isArray(d.education) ? d.education : [])
+      .map((item) => {
+        const years = [item.startYear, item.endYear]
+          .map((y) => (y || '').trim())
+          .filter(Boolean)
+          .join(' – ');
+        return {
+          qual: (item.qualification || '').trim(),
+          inst: (item.institution || '').trim(),
+          year: years,
+          notes: (item.details || '').trim()
+        };
+      })
+      .filter((item) => item.qual || item.inst);
+
+    const leadership = (Array.isArray(d.leadership) ? d.leadership : [])
+      .map((item) => ({
+        role: (item.role || '').trim(),
+        org: (item.organisation || '').trim(),
+        dates: [item.startDate, item.endDate].map((v) => (v || '').trim()).filter(Boolean).join(' – '),
+        bullets: (item.achievements || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+      }))
+      .filter((item) => item.role || item.org);
+
+    const projects = (Array.isArray(d.projects) ? d.projects : [])
+      .map((item) => ({
+        name: (item.title || '').trim(),
+        role: (item.context || '').trim(),
+        desc: (item.description || '').trim()
+      }))
+      .filter((item) => item.name || item.desc);
+
+    const certifications = (Array.isArray(d.certificates) ? d.certificates : [])
+      .map((item) => ({
+        name: (item.name || '').trim(),
+        issuer: (item.issuer || '').trim(),
+        year: (item.year || '').trim()
+      }))
+      .filter((item) => item.name);
+
+    const languages = (Array.isArray(d.languages) ? d.languages : [])
+      .map((item) => {
+        const lang = (item.language || '').trim();
+        const prof = (item.proficiency || '').trim();
+        return lang ? (prof ? `${lang} (${prof})` : lang) : '';
+      })
+      .filter(Boolean);
+
+    const refMode = d.referenceMode === 'list' ? 'list' : 'request';
+    const references = (Array.isArray(d.references) ? d.references : [])
+      .map((item) => ({
+        name: (item.name || '').trim(),
+        role: [item.jobTitle, item.company].map((v) => (v || '').trim()).filter(Boolean).join(', '),
+        contact: (item.contact || '').trim()
+      }))
+      .filter((item) => item.name || item.contact);
+
+    return {
+      fullName,
+      city: (d.city || '').trim(),
+      phone: (d.phone || '').trim(),
+      email: (d.email || '').trim(),
+      contactParts,
+      summary,
+      skillsList,
+      experience,
+      education,
+      leadership,
+      projects,
+      certifications,
+      languages,
+      refMode,
+      references
+    };
+  }
+  function getActiveSectionKeys(data) {
+    return sectionOrder.filter((key) => {
+      if (key === 'skills' || key === 'education' || key === 'references') return true;
+      if (key === 'summary') return Boolean(data.summary);
+      if (key === 'experience') return data.experience.length > 0;
+      if (key === 'leadership') return data.leadership.length > 0;
+      if (key === 'projects') return data.projects.length > 0;
+      if (key === 'certifications') return data.certifications.length > 0;
+      if (key === 'languages') return data.languages.length > 0;
+      return false;
+    });
+  }
+
+  function renderSectionHtml(key, data) {
+    switch (key) {
+      case 'summary':
+        return `<section class="cv-section"><h2 class="cv-section-title">Professional Summary</h2><p class="cv-text">${escapeHtml(data.summary)}</p></section>`;
+      case 'skills':
+        return `<section class="cv-section"><h2 class="cv-section-title">Core Skills</h2>${
+          data.skillsList.length
+            ? `<p class="cv-text">${escapeHtml(data.skillsList.join(' • '))}</p>`
+            : `<p class="cv-empty-note">No skills added yet.</p>`
+        }</section>`;
+      case 'experience':
+        return `<section class="cv-section"><h2 class="cv-section-title">Work Experience</h2>${data.experience.map((e) => `
+          <div class="cv-entry">
+            <div class="cv-entry-head"><span>${escapeHtml(e.title)}</span><span class="cv-entry-date">${escapeHtml([e.start, e.end].filter(Boolean).join(' – '))}</span></div>
+            ${e.company ? `<div class="cv-entry-sub">${escapeHtml(e.company)}</div>` : ''}
+            ${e.bullets.length ? `<ul class="cv-bullets">${e.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>` : ''}
+          </div>`).join('')}</section>`;
+      case 'education':
+        return `<section class="cv-section"><h2 class="cv-section-title">Education</h2>${
+          data.education.length
+            ? data.education.map((ed) => `
+                <div class="cv-entry">
+                  <div class="cv-entry-head"><span>${escapeHtml(ed.qual)}</span><span class="cv-entry-date">${escapeHtml(ed.year)}</span></div>
+                  ${ed.inst ? `<div class="cv-entry-sub">${escapeHtml(ed.inst)}</div>` : ''}
+                  ${ed.notes ? `<div class="cv-entry-sub">${escapeHtml(ed.notes)}</div>` : ''}
+                </div>`).join('')
+            : `<p class="cv-empty-note">No education added yet.</p>`
+        }</section>`;
+      case 'leadership':
+        return `<section class="cv-section"><h2 class="cv-section-title">Leadership &amp; Activities</h2>${data.leadership.map((l) => `
+          <div class="cv-entry">
+            <div class="cv-entry-head"><span>${escapeHtml(l.role)}</span><span class="cv-entry-date">${escapeHtml(l.dates)}</span></div>
+            ${l.org ? `<div class="cv-entry-sub">${escapeHtml(l.org)}</div>` : ''}
+            ${l.bullets.length ? `<ul class="cv-bullets">${l.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>` : ''}
+          </div>`).join('')}</section>`;
+      case 'projects':
+        return `<section class="cv-section"><h2 class="cv-section-title">Projects &amp; Volunteering</h2>${data.projects.map((p) => `
+          <div class="cv-entry">
+            <div class="cv-entry-head"><span>${escapeHtml(p.name)}</span><span class="cv-entry-date">${escapeHtml(p.role)}</span></div>
+            ${p.desc ? `<p class="cv-text" style="margin-top:0.2rem;">${escapeHtml(p.desc)}</p>` : ''}
+          </div>`).join('')}</section>`;
+      case 'certifications':
+        return `<section class="cv-section"><h2 class="cv-section-title">Certificates &amp; Licences</h2>${data.certifications.map((c) => `
+          <div class="cv-entry">
+            <div class="cv-entry-head"><span>${escapeHtml(c.name)}</span><span class="cv-entry-date">${escapeHtml(c.year)}</span></div>
+            ${c.issuer ? `<div class="cv-entry-sub">${escapeHtml(c.issuer)}</div>` : ''}
+          </div>`).join('')}</section>`;
+      case 'languages':
+        return `<section class="cv-section"><h2 class="cv-section-title">Languages</h2><p class="cv-text">${escapeHtml(data.languages.join(' • '))}</p></section>`;
+      case 'references':
+        return `<section class="cv-section"><h2 class="cv-section-title">References</h2>${
+          data.refMode === 'list' && data.references.length
+            ? data.references.map((r) => `
+                <div class="cv-entry">
+                  <div class="cv-entry-head"><span>${escapeHtml(r.name)}</span></div>
+                  <div class="cv-entry-sub">${escapeHtml([r.role, r.contact].filter(Boolean).join(' • '))}</div>
+                </div>`).join('')
+            : `<p class="cv-text">Available upon request.</p>`
+        }</section>`;
+      default:
+        return '';
+    }
+  }
+
+  function renderPreviewAndOrder() {
+    const paper = document.getElementById('cv-paper');
+    const orderList = document.getElementById('section-order-list');
+    const warningEl = document.getElementById('preview-missing-warning');
+    if (!paper) return;
+
+    const data = collectCvData();
+    const activeKeys = getActiveSectionKeys(data);
+
+    const nameHtml = escapeHtml(data.fullName || 'Your name');
+    const contactHtml = escapeHtml(
+      data.contactParts.length ? data.contactParts.join(' • ') : 'Your contact details'
+    );
+
+    paper.innerHTML = `
+      <header class="cv-header">
+        <h1 class="cv-name">${nameHtml}</h1>
+        <p class="cv-contact">${contactHtml}</p>
+      </header>
+      ${activeKeys.map((key) => renderSectionHtml(key, data)).join('')}
+    `;
+
+    if (warningEl) {
+      const isMissingRequired =
+        !data.fullName ||
+        !data.city ||
+        !data.phone ||
+        !data.email ||
+        data.skillsList.length === 0 ||
+        data.education.length === 0;
+      warningEl.hidden = !isMissingRequired;
+    }
+
+    if (orderList) {
+      orderList.innerHTML = activeKeys.map((key, idx) => `
+        <li class="section-order-item" draggable="true" data-section-key="${key}">
+          <div class="section-order-left">
+            <span class="drag-grip" aria-hidden="true">&#8942;&#8942;</span>
+            <span>${escapeHtml(SECTION_LABELS[key] || key)}</span>
+          </div>
+          <div class="section-order-arrows">
+            <button type="button" class="btn-order-arrow" data-move="up" data-key="${key}" ${idx === 0 ? 'disabled' : ''} aria-label="Move ${escapeHtml(SECTION_LABELS[key])} up">&#8593;</button>
+            <button type="button" class="btn-order-arrow" data-move="down" data-key="${key}" ${idx === activeKeys.length - 1 ? 'disabled' : ''} aria-label="Move ${escapeHtml(SECTION_LABELS[key])} down">&#8595;</button>
+          </div>
+        </li>
+      `).join('');
+    }
+  }
+  function moveActiveSection(key, direction) {
+    const data = collectCvData();
+    const activeKeys = getActiveSectionKeys(data);
+    const idx = activeKeys.indexOf(key);
+    if (idx === -1) return;
+
+    const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= activeKeys.length) return;
+
+    const targetKey = activeKeys[targetIdx];
+    const fullIdxA = sectionOrder.indexOf(key);
+    const fullIdxB = sectionOrder.indexOf(targetKey);
+    [sectionOrder[fullIdxA], sectionOrder[fullIdxB]] = [sectionOrder[fullIdxB], sectionOrder[fullIdxA]];
+
+    renderPreviewAndOrder();
+  }
+
+  document.querySelectorAll('input[name="cvTemplate"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      const paper = document.getElementById('cv-paper');
+      if (paper) {
+        paper.className = `cv-paper template-${radio.value}`;
+      }
+    });
+  });
+
+  const sectionOrderListEl = document.getElementById('section-order-list');
+  if (sectionOrderListEl) {
+    sectionOrderListEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-order-arrow');
+      if (!btn || btn.disabled) return;
+      moveActiveSection(btn.dataset.key, btn.dataset.move);
+    });
+
+    let draggedKey = null;
+    sectionOrderListEl.addEventListener('dragstart', (e) => {
+      const item = e.target.closest('.section-order-item');
+      if (!item) return;
+      draggedKey = item.dataset.sectionKey;
+      item.classList.add('dragging');
+    });
+
+    sectionOrderListEl.addEventListener('dragend', (e) => {
+      const item = e.target.closest('.section-order-item');
+      if (item) item.classList.remove('dragging');
+      draggedKey = null;
+    });
+
+    sectionOrderListEl.addEventListener('dragover', (e) => {
+      e.preventDefault();
+    });
+
+    sectionOrderListEl.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const targetItem = e.target.closest('.section-order-item');
+      if (!targetItem || !draggedKey || targetItem.dataset.sectionKey === draggedKey) return;
+
+      const fromIdx = sectionOrder.indexOf(draggedKey);
+      const toIdx = sectionOrder.indexOf(targetItem.dataset.sectionKey);
+      if (fromIdx === -1 || toIdx === -1) return;
+
+      sectionOrder.splice(fromIdx, 1);
+      sectionOrder.splice(toIdx, 0, draggedKey);
+      renderPreviewAndOrder();
+    });
+  }
+
+  const editDetailsBtn = document.getElementById('edit-details-btn');
+  if (editDetailsBtn) {
+    editDetailsBtn.addEventListener('click', () => {
+      goToStep(3);
+    });
+  }
+
+    const downloadPdfBtn = document.getElementById('download-pdf-btn');
+  if (downloadPdfBtn) {
+    downloadPdfBtn.addEventListener('click', () => {
+      const origTitle = document.title;
+      const rawName = (loadDraft().fullName || '').trim() || 'My_CV';
+      document.title = `${rawName.replace(/[^a-zA-Z0-9_-]+/g, '_')}_CV`;
+
+      // Detect Acode / in-app WebViews where window.print() is disabled
+      const ua = navigator.userAgent || '';
+      const isInAppWebView = /\bwv\b|FBAN|FBAV|Instagram|WhatsApp/i.test(ua);
+
+      if (isInAppWebView) {
+        alert('To save your PDF: tap the menu (⋮) at the top right, choose "Open in Chrome", then tap Download PDF and select "Save as PDF".');
+      }
+
+      window.print();
+      setTimeout(() => {
+        document.title = origTitle;
+      }, 500);
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-step="4"], #to-step-4')) {
+      setTimeout(renderPreviewAndOrder, 0);
+    }
+  });
+
+  renderPreviewAndOrder();
+    // ------------------------------------------------------------------------
+  // UNIFORM FLOATING ACTION BARS FOR STEPS 2, 3 & 4
+  // ------------------------------------------------------------------------
+  const step2FloatingLabel = document.getElementById('step-2-floating-label');
+  const toStep3FloatingBtn = document.getElementById('to-step-3-floating');
+  const toStep4FloatingBtn = document.getElementById('to-step-4-floating');
+  const step4FloatingLabel = document.getElementById('step-4-floating-label');
+  const downloadPdfFloatingBtn = document.getElementById('download-pdf-floating-btn');
+
+  const TEMPLATE_NAMES = {
+    ats: 'ATS-Friendly',
+    minimalist: 'Minimalist',
+    student: 'Student / Entry-Level',
+    serif: 'Elegant Serif',
+    executive: 'Executive',
+    print: 'Print-Optimised',
+    tech: 'Developer / Tech'
+  };
+
+  function updateStep2FloatingLabel() {
+    if (!step2FloatingLabel) return;
+    const checked = Array.from(levelRadios).find((r) => r.checked);
+    if (checked) {
+      step2FloatingLabel.textContent =
+        checked.value === 'entry' ? 'Selected: Entry-level' : 'Selected: Experienced';
+    } else {
+      step2FloatingLabel.textContent = 'Select experience level';
+    }
+  }
+
+  updateStep2FloatingLabel();
+  levelRadios.forEach((radio) => {
+    radio.addEventListener('change', updateStep2FloatingLabel);
+  });
+
+  if (toStep3FloatingBtn && toStep3Btn) {
+    toStep3FloatingBtn.addEventListener('click', () => {
+      toStep3Btn.click();
+    });
+  }
+
+    const previewFloatingBtn = document.getElementById('to-step-4-floating');
+  if (previewFloatingBtn) {
+    previewFloatingBtn.addEventListener('click', () => {
+      if (typeof syncEducationToStorage === 'function') syncEducationToStorage();
+      if (typeof syncExperienceToStorage === 'function') syncExperienceToStorage();
+      if (typeof syncLanguagesToStorage === 'function') syncLanguagesToStorage();
+      if (typeof syncLeadershipToStorage === 'function') syncLeadershipToStorage();
+      if (typeof syncProjectsToStorage === 'function') syncProjectsToStorage();
+      if (typeof syncCertificatesToStorage === 'function') syncCertificatesToStorage();
+      if (typeof syncReferencesToStorage === 'function') syncReferencesToStorage();
+
+      const step3 = document.getElementById('step-3');
+      if (step3) {
+        const requiredFields = Array.from(step3.querySelectorAll('[required]')).filter(
+          (f) => !f.closest('[hidden]')
+        );
+        const firstEmpty = requiredFields.find((f) => !f.value.trim());
+        if (firstEmpty) {
+          requiredFields.forEach((f) => {
+            f.classList.toggle('input-invalid', !f.value.trim());
+          });
+          firstEmpty.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          firstEmpty.focus();
+          return;
+        }
+      }
+
+      if (typeof renderPreviewAndOrder === 'function') renderPreviewAndOrder();
+
+      const step4Pill = document.querySelector('[data-step="4"]');
+      if (step4Pill) {
+        step4Pill.click();
+      } else if (typeof goToStep === 'function') {
+        goToStep(4);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  document.querySelectorAll('input[name="cvTemplate"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      if (step4FloatingLabel && radio.checked) {
+        step4FloatingLabel.textContent = `Template: ${TEMPLATE_NAMES[radio.value] || 'ATS-Friendly'}`;
+      }
+    });
+  });
+
+  if (downloadPdfFloatingBtn && downloadPdfBtn) {
+    downloadPdfFloatingBtn.addEventListener('click', () => {
+      downloadPdfBtn.click();
+    });
+  }
+
+    // ------------------------------------------------------------------------
+  // SHARED-DEVICE "CLEAR DATA" BUTTON (WIPES LOCALSTORAGE & RESETS BUILDER)
+  // ------------------------------------------------------------------------
+  document.querySelectorAll('[data-clear-draft]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const confirmed = window.confirm(
+        'Clear all your saved CV details from this device?\n\nUse this if you are on a public computer at a library or internet café. This cannot be undone.'
+      );
+      if (!confirmed) return;
+
+      try {
+        localStorage.removeItem('spanisa_cv_draft');
+        // Remove any other SpaniSA draft keys if present
+        Object.keys(localStorage).forEach((k) => {
+          if (k.toLowerCase().includes('spanisa')) {
+            localStorage.removeItem(k);
+          }
+        });
+      } catch (e) {
+        // Ignore storage errors in restricted modes
+      }
+
+      window.scrollTo(0, 0);
+      window.location.reload();
+    });
+  });
+
+    // ------------------------------------------------------------------------
+  // AUTO-HIDE FLOATING BARS WHEN FOOTER SCROLLS INTO VIEW
+  // ------------------------------------------------------------------------
+  const siteFooter = document.querySelector('footer');
+  const allFloatingBars = document.querySelectorAll('.floating-action-bar');
+
+  if (siteFooter && allFloatingBars.length > 0 && 'IntersectionObserver' in window) {
+    const footerObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          allFloatingBars.forEach((bar) => {
+            bar.classList.toggle('is-at-footer', entry.isIntersecting);
+          });
+        });
+      },
+      { threshold: 0.1 }
+    );
+    footerObserver.observe(siteFooter);
+  }
+});
+
+  

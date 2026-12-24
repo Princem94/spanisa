@@ -1,0 +1,26 @@
+{
+  "name": "SpaniSA — Offline ATS CV Builder",
+  "short_name": "SpaniSA",
+  "description": "Free, private, offline-ready ATS CV builder for South African job seekers.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F2EA",
+  "theme_color": "#BF112B",
+  "orientation": "portrait-primary",
+    "icons": [
+    {
+      "src": "./cvbuilderlogo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "./cvbuilderlogo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
+

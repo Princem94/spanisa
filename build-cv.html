@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F6F2EA">
+    <meta name="description" content="Build your ATS-friendly South African CV offline. Saved privately on your device.">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Build My CV — SpaniSA</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./cvbuilderlogo.jpg">
+    <link rel="icon" href="./cvbuilderlogo.jpg" type="image/jpeg">
+    <link rel="stylesheet" href="./styles.css?v=31">
+  </head>
+
+  <body>
+    <header>
+      <div class="header-inner">
+        <a href="/" class="site-title">
+          <img src="./cvbuilderlogo.jpg" alt="" class="site-logo" width="32" height="32">
+          <span>Spani<span class="brand-accent">SA</span></span>
+        </a>
+        <nav aria-label="Primary Navigation">
+          <ul role="list">
+            <li><a href="./build-cv" aria-current="page">Build My CV</a></li>
+            <li><a href="./privacy">Privacy</a></li>
+            <li><a href="./accessibility">Accessibility</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main class="builder-shell">
+      <div class="builder-main-col">
+
+      <!-- 4-Step Progress Pills -->
+      <nav class="step-nav" aria-label="CV builder steps">
+        <ol class="step-list" role="list">
+          <li>
+            <button type="button" class="step-pill" data-step="1" aria-current="step">
+              1. Industry
+            </button>
+          </li>
+          <li>
+            <button type="button" class="step-pill" data-step="2">
+              2. Experience
+            </button>
+          </li>
+          <li>
+            <button type="button" class="step-pill" data-step="3">
+              3. Your details
+            </button>
+          </li>
+          <li>
+            <button type="button" class="step-pill" data-step="4">
+              4. Preview and download
+            </button>
+          </li>
+        </ol>
+      </nav>
+
+      <!-- Step 1: Industry Header & Intro -->
+      <section class="builder-step" id="step-1" aria-labelledby="step-1-heading">
+        <h1 id="step-1-heading">Which industry are you applying to?</h1>
+        <p class="step-lead">
+          This step is optional. Pick a suggested industry to get matching tips, or type your own. Your industry is not printed on your CV &mdash; and your draft saves automatically on your device so you can edit it anytime, even offline.
+        </p>
+
+        <!-- Suggested industries & custom input -->
+                <fieldset class="industry-fieldset">
+          <legend class="industry-legend">
+            Suggested industries <span class="optional-tag">(optional)</span>
+          </legend>
+
+          <div class="industry-list">
+            <label class="industry-option">
+              <input type="radio" name="industry" value="Retail">
+              <span class="radio-circle" aria-hidden="true"></span>
+              <span class="option-text">
+                <span class="option-title">Retail</span>
+              </span>
+            </label>
+
+            <label class="industry-option">
+              <input type="radio" name="industry" value="BPO">
+              <span class="radio-circle" aria-hidden="true"></span>
+              <span class="option-text">
+                <span class="option-title">BPO</span>
+                <span class="option-desc">Call centres and customer contact</span>
+              </span>
+            </label>
+
+            <label class="industry-option">
+              <input type="radio" name="industry" value="Administration">
+              <span class="radio-circle" aria-hidden="true"></span>
+              <span class="option-text">
+                <span class="option-title">Administration</span>
+              </span>
+            </label>
+
+            <label class="industry-option">
+              <input type="radio" name="industry" value="Hospitality">
+              <span class="radio-circle" aria-hidden="true"></span>
+              <span class="option-text">
+                <span class="option-title">Hospitality</span>
+              </span>
+            </label>
+
+            <label class="industry-option">
+              <input type="radio" name="industry" value="Logistics">
+              <span class="radio-circle" aria-hidden="true"></span>
+              <span class="option-text">
+                <span class="option-title">Logistics</span>
+              </span>
+            </label>
+
+            <label class="industry-option">
+              <input type="radio" name="industry" value="Security">
+              <span class="radio-circle" aria-hidden="true"></span>
+              <span class="option-text">
+                <span class="option-title">Security</span>
+              </span>
+            </label>
+
+            <label class="industry-option">
+              <input type="radio" name="industry" value="Healthcare Support">
+              <span class="radio-circle" aria-hidden="true"></span>
+              <span class="option-text">
+                <span class="option-title">Healthcare Support</span>
+              </span>
+            </label>
+
+            <label class="industry-option">
+              <input type="radio" name="industry" value="Education Support">
+              <span class="radio-circle" aria-hidden="true"></span>
+              <span class="option-text">
+                <span class="option-title">Education Support</span>
+              </span>
+            </label>
+
+            <label class="industry-option">
+              <input type="radio" name="industry" value="Construction">
+              <span class="radio-circle" aria-hidden="true"></span>
+              <span class="option-text">
+                <span class="option-title">Construction</span>
+              </span>
+            </label>
+
+            <label class="industry-option">
+              <input type="radio" name="industry" value="Entry-Level IT">
+              <span class="radio-circle" aria-hidden="true"></span>
+              <span class="option-text">
+                <span class="option-title">Entry-Level IT</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+                <div class="custom-industry-group">
+          <label for="custom-industry" class="field-label">
+            Your industry, if it is not listed
+          </label>
+          <p id="custom-industry-hint" class="field-hint">
+            For example: Mining, Agriculture or Beauty.
+          </p>
+          <input
+            type="text"
+            id="custom-industry"
+            name="customIndustry"
+            class="text-input"
+            aria-describedby="custom-industry-hint"
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="btn-primary" id="to-step-2">
+            Continue to experience
+          </button>
+        </div>
+        
+        <!-- Floating Mobile Continue Bar for Step 1 -->
+        <div id="step-1-floating-bar" class="floating-action-bar">
+          <button type="button" class="btn-clear-draft" data-clear-draft>
+            Clear data
+          </button>
+          <div class="floating-bar-right">
+            <span id="step-1-floating-label" class="floating-bar-label">Step 1 of 4</span>
+            <button type="button" id="to-step-2-floating" class="btn-primary">
+              Next &#8594;
+            </button>
+          </div>
+        </div>
+      </section>
+
+            <!-- Step 2: Experience Level -->
+      <section class="builder-step" id="step-2" aria-labelledby="step-2-heading" hidden>
+        <h1 id="step-2-heading">How much work experience do you have?</h1>
+        <p class="step-lead">
+          This changes which sections we ask for. Entry-level CVs can leave work experience empty.
+        </p>
+
+        <div class="step-card">
+          <fieldset class="industry-fieldset step-card-fieldset">
+            <legend class="industry-legend">
+              Experience level <span class="optional-tag">(required)</span>
+            </legend>
+
+            <div class="experience-level-list">
+              <label class="industry-option">
+                <input type="radio" name="experienceLevel" value="entry" required>
+                <span class="radio-circle" aria-hidden="true"></span>
+                <span class="option-text">
+                  <span class="option-title">No experience / entry-level</span>
+                  <span class="option-desc">First job, school leaver, graduate, or returning to work.</span>
+                </span>
+              </label>
+
+              <label class="industry-option">
+                <input type="radio" name="experienceLevel" value="experienced" required>
+                <span class="radio-circle" aria-hidden="true"></span>
+                <span class="option-text">
+                  <span class="option-title">Some experience / mid-level</span>
+                  <span class="option-desc">You have worked in one or more jobs before.</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <p id="step-2-error" class="form-error" role="alert" hidden>
+            Please select your experience level to continue.
+          </p>
+
+          <div class="step-card-actions">
+            <button type="button" class="btn-secondary" id="back-to-step-1">
+              Back to industry
+            </button>
+            <button type="button" class="btn-primary" id="to-step-3">
+              Continue to your details
+            </button>
+          </div>
+        </div>
+
+                <!-- Sticky Bottom Bar for Step 2 -->
+        <div id="step-2-floating-bar" class="floating-action-bar">
+          <button type="button" class="btn-clear-draft" data-clear-draft>
+            Clear data
+          </button>
+          <div class="floating-bar-right">
+            <span id="step-2-floating-label" class="floating-bar-label">Step 2 of 4</span>
+            <button type="button" id="to-step-3-floating" class="btn-primary">
+              Next &#8594;
+            </button>
+          </div>
+        </div>
+      </section>
+
+            <!-- Step 3: Your Details -->
+      <section class="builder-step" id="step-3" aria-labelledby="step-3-heading" hidden>
+        <h1 id="step-3-heading">Your details</h1>
+        <p class="step-lead">
+          Fields marked <span class="optional-tag">(required)</span> must be filled in. Your progress saves automatically on this device.
+        </p>
+
+                <!-- Warning Banner if Step 2 Experience Level wasn't chosen yet -->
+        <aside id="missing-exp-banner" class="warning-banner" role="status" hidden>
+          <p>
+            You have not chosen <button type="button" class="inline-link-btn" id="jump-to-step-2">an experience level</button> yet. You can still fill in the form, but tips work better if you do.
+          </p>
+        </aside>
+        
+        <!-- Tips Callout Banner -->
+        <aside class="tips-banner" aria-label="CV writing tips">
+          <div class="tips-header">
+            <svg class="tips-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18h6"></path>
+              <path d="M10 22h4"></path>
+              <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path>
+            </svg>
+            <h2>Tips</h2>
+          </div>
+          <p id="step-3-tip-text">
+            Add your most recent experience or qualification first. Use one line per achievement, and include numbers where you can.
+          </p>
+        </aside>
+
+        <!-- Card 1: Personal Details -->
+        <section class="step-card" aria-labelledby="personal-details-heading">
+          <h2 id="personal-details-heading" class="card-heading">Personal details</h2>
+          <p class="card-subtext">
+            These appear at the top of your CV. Your details stay privately on your device.
+          </p>
+
+          <div class="form-stack">
+            <div class="form-group">
+              <label for="full-name" class="field-label">
+                Full name <span class="optional-tag">(required)</span>
+              </label>
+              <input
+                type="text"
+                id="full-name"
+                name="fullName"
+                class="text-input"
+                autocomplete="name"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="email-address" class="field-label">
+                Email address <span class="optional-tag">(required)</span>
+              </label>
+              <input
+                type="email"
+                id="email-address"
+                name="email"
+                class="text-input"
+                autocomplete="email"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="phone-number" class="field-label">
+                Phone number <span class="optional-tag">(required)</span>
+              </label>
+              <p id="phone-hint" class="field-hint">For example: 082 123 4567</p>
+              <input
+                type="tel"
+                id="phone-number"
+                name="phone"
+                class="text-input"
+                aria-describedby="phone-hint"
+                autocomplete="tel"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="city-town" class="field-label">
+                City or town <span class="optional-tag">(required)</span>
+              </label>
+              <p id="city-hint" class="field-hint">
+                Only your city or town &mdash; not your full street address.
+              </p>
+              <input
+                type="text"
+                id="city-town"
+                name="city"
+                class="text-input"
+                aria-describedby="city-hint"
+                autocomplete="address-level2"
+                required
+              >
+            </div>
+          </div>
+        </section>
+
+        <!-- Card 2: Professional Summary -->
+        <section class="step-card" data-section-id="summary" aria-labelledby="summary-heading">
+          <h2 id="summary-heading" class="card-heading">Professional Summary</h2>
+          <p class="card-subtext">
+            This goes at the top of your CV, under your contact details.
+          </p>
+
+          <div class="form-group">
+            <label for="professional-summary" class="field-label">
+              Professional summary <span class="optional-tag">(optional)</span>
+            </label>
+            <p id="summary-hint" class="field-hint">
+              Two or three sentences about who you are and the job you want.
+            </p>
+            <textarea
+              id="professional-summary"
+              name="summary"
+              class="text-input textarea-input"
+              aria-describedby="summary-hint"
+              rows="4"
+            ></textarea>
+          </div>
+        </section>
+
+        <!-- Card 3: Core Skills (Enter-separated) -->
+        <section class="step-card" data-section-id="skills" aria-labelledby="skills-heading">
+          <h2 id="skills-heading" class="card-heading">Core Skills</h2>
+
+          <div class="form-group">
+            <label for="core-skills-input" class="field-label">
+              Your core skills <span class="optional-tag">(required)</span>
+            </label>
+            <p id="skills-hint" class="field-hint">
+              Press Enter after each skill (one per line). For example:<br>
+              Customer service and complaint handling<br>
+              Microsoft Excel, Word, and data capturing
+            </p>
+            <textarea
+              id="core-skills-input"
+              name="coreSkills"
+              class="text-input textarea-input"
+              aria-describedby="skills-hint"
+              rows="4"
+              required
+            ></textarea>
+          </div>
+
+          <div id="skills-preview" class="skills-preview" aria-live="polite">
+            <p class="skills-empty-text">No skills added yet.</p>
+          </div>
+        </section>
+
+        <!-- Card 4: Education -->
+        <section class="step-card" data-section-id="education" aria-labelledby="education-heading">
+          <h2 id="education-heading" class="card-heading">Education</h2>
+          <p class="card-subtext">
+            List your highest qualification or Matric first. Include TVET certificates, diplomas, or degrees.
+          </p>
+
+          <div id="education-list" class="repeatable-list"></div>
+
+          <button type="button" class="btn-secondary" id="add-education-btn">
+            + Add another qualification
+          </button>
+        </section>
+
+                <!-- Card 5: Work Experience (Must be ABOVE Step 3 Navigation Buttons!) -->
+        <section class="step-card" id="work-experience-card" data-section-id="experience" aria-labelledby="experience-heading">
+          <h2 id="experience-heading" class="card-heading">Work Experience</h2>
+          <p class="card-subtext">
+            List your most recent job first. Include full-time, part-time, casual work, learnerships, or volunteering.
+          </p>
+
+          <div id="experience-list" class="repeatable-list"></div>
+
+          <button type="button" class="btn-secondary" id="add-experience-btn">
+            + Add another job
+          </button>
+        </section>
+
+                <!-- Card 5: Languages -->
+        <section class="form-card" aria-labelledby="languages-heading">
+          <h2 id="languages-heading" class="card-title">Languages</h2>
+          <p class="card-subtext">
+            List the languages you speak, read, or write. South African employers value multilingual communication.
+          </p>
+
+          <div id="languages-list" class="repeatable-list"></div>
+
+          <button type="button" id="add-language-btn" class="btn-outline-dashed">
+            + Add another language
+          </button>
+        </section>
+
+                <!-- Card 7: Leadership (optional) -->
+        <section class="step-card" aria-labelledby="leadership-heading">
+          <h2 id="leadership-heading" class="card-title">
+            Leadership <span class="optional-tag">(optional)</span>
+          </h2>
+          <p class="card-subtext">
+            Times you led or organised others: class or prefect roles, team leader, sports captain, church or community groups.
+          </p>
+
+          <div id="leadership-list" class="repeatable-list"></div>
+
+          <button type="button" id="add-leadership-btn" class="btn-gold-add">
+            + Add a leadership role
+          </button>
+        </section>
+
+        <!-- Card 8: Projects Completed (optional) -->
+        <section class="step-card" aria-labelledby="projects-heading">
+          <h2 id="projects-heading" class="card-title">
+            Projects Completed <span class="optional-tag">(optional)</span>
+          </h2>
+          <p class="card-subtext">
+            Projects you finished at school, college, work or on your own, such as a website, a research project or a community event.
+          </p>
+
+          <div id="projects-list" class="repeatable-list"></div>
+
+          <button type="button" id="add-project-btn" class="btn-gold-add">
+            + Add a project
+          </button>
+        </section>
+
+        <!-- Card 9: Educational Development & Certificates (optional) -->
+        <section class="step-card" aria-labelledby="certificates-heading">
+          <h2 id="certificates-heading" class="card-title">
+            Educational Development &amp; Certificates <span class="optional-tag">(optional)</span>
+          </h2>
+          <p class="card-subtext">
+            Short courses, workshops, driver's licence (Code 8/10/14), PSIRA registration, First Aid, or computer certificates.
+          </p>
+
+          <div id="certificates-list" class="repeatable-list"></div>
+
+          <button type="button" id="add-certificate-btn" class="btn-gold-add">
+            + Add a certificate or licence
+          </button>
+        </section>
+
+                <!-- Card 10: References (optional) -->
+        <section class="step-card" aria-labelledby="references-heading">
+          <h2 id="references-heading" class="card-title">
+            References <span class="optional-tag">(optional)</span>
+          </h2>
+          <p class="card-subtext">
+            Ask people before you list them. Their details stay on your device with the rest of your CV.
+          </p>
+
+          <p class="field-label" style="margin-top: 1.25rem;">
+            How should references appear? <span class="optional-tag">(optional)</span>
+          </p>
+
+          <div class="radio-card-group" role="radiogroup" aria-label="How should references appear?">
+            <label class="radio-card">
+              <input type="radio" name="referenceMode" value="request" checked />
+              <div class="radio-card-body">
+                <span class="radio-card-title">Available upon request</span>
+                <span class="radio-card-desc">Your CV says "Available upon request."</span>
+              </div>
+            </label>
+
+            <label class="radio-card">
+              <input type="radio" name="referenceMode" value="list" />
+              <div class="radio-card-body">
+                <span class="radio-card-title">List my references</span>
+                <span class="radio-card-desc">Add names and contact details.</span>
+              </div>
+            </label>
+          </div>
+
+          <div id="references-details-wrapper" hidden>
+            <div id="references-list" class="repeatable-list"></div>
+
+            <button type="button" id="add-reference-btn" class="btn-gold-add">
+              + Add a reference
+            </button>
+          </div>
+        </section>
+
+                <!-- Step 3 Validation Error Message -->
+        <p id="step-3-error" class="form-error" role="alert" hidden>
+          Please fill in all required fields marked (required) before continuing to preview.
+        </p>
+
+                <!-- Sticky Bottom Bar for Step 3 -->
+        <div id="step-3-floating-bar" class="floating-action-bar">
+          <button type="button" class="btn-clear-draft" data-clear-draft>
+            Clear data
+          </button>
+          <div class="floating-bar-right">
+            <span id="step-3-floating-label" class="floating-bar-label">Step 3 of 4</span>
+            <button type="button" id="to-step-4-floating" class="btn-primary">
+              Preview &#8594;
+            </button>
+          </div>
+        </div>
+      </section>
+      <!-- END OF STEP 3 -->
+
+      <!-- ================================================================
+           STEP 4: PREVIEW & DOWNLOAD
+           ================================================================ -->
+      <section class="builder-step" id="step-4" aria-labelledby="step-4-heading" hidden>
+        <h1 id="step-4-heading" class="step-title">Preview your CV</h1>
+        <p class="step-intro">
+          This is how your CV reads to an employer and to job application systems. To change anything, go back to your details.
+        </p>
+
+        <div style="margin-top: 1.1rem;">
+          <button type="button" id="edit-details-btn" class="btn-secondary">
+            Edit my details
+          </button>
+        </div>
+
+        <!-- Card 1: Choose a Template -->
+        <section class="step-card" aria-labelledby="template-card-heading">
+          <h2 id="template-card-heading" class="card-title">Choose a template</h2>
+          <p class="card-subtext">
+            Every template is a single column with standard headings, so job application systems can read it. Your PDF uses the template you pick.
+          </p>
+
+          <p class="field-label" style="margin-top: 1.15rem;">Template</p>
+
+          <div class="radio-card-group" role="radiogroup" aria-label="CV Template">
+            <label class="radio-card">
+              <input type="radio" name="cvTemplate" value="ats" checked />
+              <div class="radio-card-body">
+                <span class="radio-card-title">ATS-Friendly</span>
+                <span class="radio-card-desc">Simple and recruiter-safe. The best all-round choice.</span>
+              </div>
+            </label>
+
+            <label class="radio-card">
+              <input type="radio" name="cvTemplate" value="minimalist" />
+              <div class="radio-card-body">
+                <span class="radio-card-title">Minimalist</span>
+                <span class="radio-card-desc">Clean, lots of white space, small grey headings.</span>
+              </div>
+            </label>
+
+            <label class="radio-card">
+              <input type="radio" name="cvTemplate" value="student" />
+              <div class="radio-card-body">
+                <span class="radio-card-title">Student / Entry-Level</span>
+                <span class="radio-card-desc">Friendly blue headings. Good for a first job or internship.</span>
+              </div>
+            </label>
+
+            <label class="radio-card">
+              <input type="radio" name="cvTemplate" value="serif" />
+              <div class="radio-card-body">
+                <span class="radio-card-title">Elegant Serif</span>
+                <span class="radio-card-desc">Classic serif type, centred, with a deep red accent.</span>
+              </div>
+            </label>
+
+            <label class="radio-card">
+              <input type="radio" name="cvTemplate" value="executive" />
+              <div class="radio-card-body">
+                <span class="radio-card-title">Executive</span>
+                <span class="radio-card-desc">Senior and understated, with a bronze accent.</span>
+              </div>
+            </label>
+
+            <label class="radio-card">
+              <input type="radio" name="cvTemplate" value="print" />
+              <div class="radio-card-body">
+                <span class="radio-card-title">Print-Optimised</span>
+                <span class="radio-card-desc">Navy headings, tuned for printing on A4.</span>
+              </div>
+            </label>
+
+            <label class="radio-card">
+              <input type="radio" name="cvTemplate" value="tech" />
+              <div class="radio-card-body">
+                <span class="radio-card-title">Developer / Tech</span>
+                <span class="radio-card-desc">Typewriter-style headings. Suits IT and technical jobs.</span>
+              </div>
+            </label>
+          </div>
+
+          <p class="card-subtext" style="margin-top: 1rem; font-size: 0.85rem;">
+            Designs adapted from
+            <a href="https://github.io" target="_blank" rel="noopener noreferrer">Awesome HTML Resume Templates</a>
+            (MIT License).
+          </p>
+        </section>
+
+        <!-- Card 2: Live CV Paper Sheet -->
+        <div class="cv-preview-wrapper">
+          <article id="cv-paper" class="cv-paper template-ats" aria-label="Live CV Preview"></article>
+        </div>
+
+                <!-- Card 3: Arrange Your CV -->
+        <section class="step-card" aria-labelledby="arrange-heading">
+          <h2 id="arrange-heading" class="card-title">Arrange your CV</h2>
+          <p class="card-subtext">
+            Drag a section by its handle to change where it appears on your CV, or use the arrow buttons. Your name and contact details always stay at the top.
+          </p>
+
+          <ul id="section-order-list" class="section-order-list" role="list"></ul>
+        </section>
+
+        <!-- Card 4: Download Your CV -->
+        <section class="step-card" aria-labelledby="download-heading">
+          <h2 id="download-heading" class="card-title">Download your CV</h2>
+          <p class="card-subtext">
+            The PDF is created on this device. Its text can be selected and read by job application systems.
+          </p>
+
+          <div id="preview-missing-warning" class="warning-callout" hidden>
+            Some required details are missing. You can still download, but your CV may look incomplete.
+          </div>
+
+          <div style="margin-top: 1.15rem;">
+            <button type="button" id="download-pdf-btn" class="btn-primary">
+              &#8615; Download PDF
+            </button>
+          </div>
+        </section>
+
+        <!-- Sticky Bottom Bar for Step 4 -->
+        <div id="step-4-floating-bar" class="floating-action-bar">
+          <button type="button" class="btn-clear-draft" data-clear-draft>
+            Clear data
+          </button>
+          <div class="floating-bar-right">
+            <span id="step-4-floating-label" class="floating-bar-label">ATS-Friendly</span>
+            <button type="button" id="download-pdf-floating-btn" class="btn-primary">
+              &#8615; PDF
+            </button>
+          </div>
+        </div>
+      </section>
+      <!-- END OF STEP 4 -->
+
+      </div>
+      <!-- END OF .builder-main-col -->
+
+      <!-- Hidden on mobile; sticky on Laptop & Desktop (992px+) -->
+      <aside class="builder-aside" aria-hidden="true">
+        <div class="builder-aside-card">
+          <img
+            src="./hero-image.jpg"
+            alt=""
+            class="builder-aside-img"
+            loading="lazy"
+          />
+          <div class="builder-aside-caption">
+            <span class="aside-badge">100% Private &amp; Offline</span>
+            <h2>Built for South African job seekers</h2>
+            <p>
+              Every template uses clean, single-column headings that pass Applicant Tracking Systems (ATS) and print crisply on A4.
+            </p>
+          </div>
+        </div>
+      </aside>
+    </main>
+   
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-brand">Spani<span class="brand-accent">SA</span></p>
+        <p class="footer-tagline">
+          Free offline-ready CV builder for South African job seekers. No account. No database. No tracking scripts.
+        </p>
+        
+        <nav class="footer-nav" aria-label="Footer Navigation">
+          <ul role="list">
+            <li><a href="./privacy">Privacy policy</a></li>
+            <li><a href="./accessibility">Accessibility statement</a></li>
+          </ul>
+        </nav>
+        
+        <p class="footer-copyright">&copy; 2026 SpaniSA. All rights reserved.</p>
+      </div>
+    </footer>
+        
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js')
+            .catch((err) => console.error('Service Worker registration failed:', err));
+        });
+      }
+    </script>
+
+        <script src="./builder.js?v=17"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js')
+            .catch((err) => console.error('Service Worker registration failed:', err));
+        });
+      }
+    </script>
+  </body>
+</html>
