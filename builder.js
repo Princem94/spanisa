@@ -1826,3 +1826,59 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
   
+
+// ==========================================================================
+// OFFLINE CV BACKUP EXPORT & IMPORT (.JSON)
+// ==========================================================================
+(function initCvBackup() {
+  const exportBtn = document.getElementById('export-cv-backup-btn');
+  const fileInput = document.getElementById('import-cv-backup-input');
+  const loadTriggers = document.querySelectorAll('[data-load-cv-backup]');
+
+  if (exportBtn) {
+    exportBtn.addEventListener('click', () => {
+      const raw = localStorage.getItem('spanisa_cv_draft');
+      if (!raw) {
+        alert('No CV details saved yet to back up.');
+        return;
+      }
+      const blob = new Blob([raw], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'spanisa-cv-backup.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  if (fileInput && loadTriggers.length > 0) {
+    loadTriggers.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        fileInput.value = '';
+        fileInput.click();
+      });
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (!parsed || typeof parsed !== 'object') {
+            throw new Error('Invalid backup format');
+          }
+          localStorage.setItem('spanisa_cv_draft', JSON.stringify(parsed));
+          window.location.reload();
+        } catch (err) {
+          alert('Could not read that backup file. Please select a valid spanisa-cv-backup.json file.');
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+})();

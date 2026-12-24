@@ -182,7 +182,14 @@
           </button>
         </div>
         
-        <!-- Floating Mobile Continue Bar for Step 1 -->
+        <div class="backup-inline-bar" style="margin-top: 1rem; padding: 0.85rem 1rem; background: #FAF7F0; border: 1.5px solid #1C1917; border-radius: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;">
+            <span style="font-size: 0.9rem; color: #222222;"><strong>Returning?</strong> Reload a saved CV backup file.</span>
+            <button type="button" class="btn-secondary" data-load-cv-backup style="padding: 0.45rem 0.85rem; font-size: 0.88rem; border: 1.5px solid #1C1917; border-radius: 9px; background: #FFFFFF; font-weight: 700; cursor: pointer;">
+              Load saved CV
+            </button>
+          </div>
+
+          <!-- Floating Mobile Continue Bar for Step 1 -->
         <div id="step-1-floating-bar" class="floating-action-bar">
           <button type="button" class="btn-clear-draft" data-clear-draft>
             Clear data
@@ -681,6 +688,23 @@
               &#8615; Download PDF
             </button>
           </div>
+        </section>
+
+        <!-- Card 5: Save or Reload Backup -->
+        <section class="step-card" aria-labelledby="backup-heading">
+          <h2 id="backup-heading" class="card-title">Save a private backup file</h2>
+          <p class="card-subtext">
+            Save a small backup file to your device before tapping <strong>Clear data</strong> on a shared computer, or reload it later so you never have to retype your CV.
+          </p>
+          <div style="margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.65rem;">
+            <button type="button" id="export-cv-backup-btn" style="padding: 0.65rem 1rem; font-size: 0.92rem; border: 1.5px solid #1C1917; border-radius: 10px; background: #F4C430; color: #1C1917; font-weight: 700; cursor: pointer;">
+              Save backup (.json)
+            </button>
+            <button type="button" data-load-cv-backup style="padding: 0.65rem 1rem; font-size: 0.92rem; border: 1.5px solid #1C1917; border-radius: 10px; background: #FFFFFF; color: #1C1917; font-weight: 700; cursor: pointer;">
+              Load saved CV
+            </button>
+          </div>
+          <input type="file" id="import-cv-backup-input" accept=".json,application/json" hidden />
         </section>
 
         <!-- Sticky Bottom Bar for Step 4 -->
