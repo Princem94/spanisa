@@ -17,6 +17,24 @@
   </head>
 
   <body>
+    <!-- Custom PWA Install Banner -->
+    <aside id="pwa-install-banner" class="pwa-install-banner" aria-label="Install SpaniSA app" hidden>
+      <div class="pwa-install-content">
+        <div class="pwa-install-text">
+          <strong class="pwa-install-title">Install SpaniSA</strong>
+          <p id="pwa-install-desc" class="pwa-install-desc">Add the app to your home screen. It opens faster and works with weak signal.</p>
+        </div>
+      </div>
+      <div class="pwa-install-actions">
+        <button type="button" id="pwa-install-btn" class="btn-primary pwa-install-btn">
+          Install app
+        </button>
+        <button type="button" id="pwa-dismiss-btn" class="pwa-dismiss-btn" aria-label="Dismiss install banner">
+          Not now
+        </button>
+      </div>
+    </aside>
+
     <header>
       <div class="header-inner">
         <a href="./index.html" class="site-title" aria-current="page">
@@ -32,27 +50,6 @@
         </nav>
       </div>
     </header>
-
-    <!-- Custom PWA Install Banner -->
-    <aside id="pwa-install-banner" class="pwa-install-banner" aria-label="Install SpaniSA app" hidden>
-      <div class="pwa-install-content">
-        <img src="./cvbuilderlogo.jpg" alt="" class="pwa-install-icon" width="44" height="44">
-        <div class="pwa-install-text">
-          <strong class="pwa-install-title">Install SpaniSA on your phone</strong>
-          <p id="pwa-install-desc" class="pwa-install-desc">
-            Build and edit your CV anytime — even with zero mobile data.
-          </p>
-        </div>
-      </div>
-      <div class="pwa-install-actions">
-        <button type="button" id="pwa-install-btn" class="btn-primary pwa-install-btn">
-          Install app
-        </button>
-        <button type="button" id="pwa-dismiss-btn" class="pwa-dismiss-btn" aria-label="Dismiss install banner">
-          Not now
-        </button>
-      </div>
-    </aside>
 
     <main>
       <section class="hero">
