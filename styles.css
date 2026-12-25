@@ -2307,7 +2307,24 @@ button.btn-primary {
     page-break-after: avoid !important;
   }
 
-  .cv-entry, .cv-section {
+  .cv-section {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .cv-entry-head {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .cv-entry, .cv-bullets, .cv-text {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+    orphans: 3 !important;
+    widows: 3 !important;
+  }
+
+  .cv-bullets li {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
