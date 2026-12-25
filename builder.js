@@ -2382,3 +2382,37 @@ document.addEventListener('click', (e) => {
     }
   }
 });
+
+
+// Format Education subjects/modules so each subject takes its own line in CV preview & PDF
+(function enhanceEducationPreviewFormatting() {
+  function splitSubjectsIntoLines() {
+    document.querySelectorAll('#cv-paper .cv-entry-details, #cv-paper .cv-edu-details').forEach((el) => {
+      if (el.dataset.subjectsFormatted === '1') return;
+      const raw = (el.innerText || el.textContent || '').trim();
+      if (!raw) return;
+      // Split by newline, semicolon, or comma when multiple subjects/modules are listed
+      const parts = raw.includes('\n')
+        ? raw.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
+        : raw.split(/\s*[;,]\s*/).map((s) => s.trim()).filter(Boolean);
+      if (parts.length > 1) {
+        el.innerHTML = '<ul class="cv-edu-subjects-list">' +
+          parts.map((p) => `<li>${p.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</li>`).join('') +
+          '</ul>';
+        el.dataset.subjectsFormatted = '1';
+      }
+    });
+  }
+
+  document.addEventListener('input', (e) => {
+    if (e.target && e.target.closest('#education-list, #step-3')) {
+      setTimeout(splitSubjectsIntoLines, 60);
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.closest('#to-step-4, #to-step-4-floating, [data-step="4"], .template-radio, .palette-swatch')) {
+      setTimeout(splitSubjectsIntoLines, 60);
+    }
+  });
+  window.addEventListener('DOMContentLoaded', () => setTimeout(splitSubjectsIntoLines, 120));
+})();

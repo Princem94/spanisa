@@ -2641,3 +2641,58 @@ button.btn-primary {
     border-radius: 0 !important;
   }
 }
+
+
+/* ==========================================================================
+   43. TERTIARY / BACHELOR SUBJECTS & MODULES: DEDICATED SPACE PER SUBJECT
+   ========================================================================== */
+.tr-edu-box,
+.edu-module-list,
+.tr-module-rows {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.65rem !important;
+  width: 100% !important;
+  margin-top: 0.5rem !important;
+}
+
+.tr-module-row,
+.edu-module-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 0.55rem !important;
+  width: 100% !important;
+  padding: 0.65rem 0.75rem !important;
+  background: var(--cream-bg, #F6F2EA) !important;
+  border: 1px solid rgba(20, 20, 20, 0.18) !important;
+  border-radius: 10px !important;
+  box-sizing: border-box !important;
+}
+
+.tr-module-row input:first-of-type,
+.edu-module-row input:first-of-type {
+  flex: 1 1 220px !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+.tr-module-row input[inputmode="numeric"],
+.edu-module-row input[inputmode="numeric"] {
+  flex: 0 0 96px !important;
+  width: 96px !important;
+}
+
+/* CV Preview & PDF: render each education subject/module on its own line */
+#cv-paper .cv-edu-subjects-list {
+  margin: 0.35rem 0 0 !important;
+  padding-left: 1.15rem !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.22rem !important;
+}
+
+#cv-paper .cv-edu-subjects-list li {
+  display: list-item !important;
+  line-height: 1.4 !important;
+}
