@@ -105,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateStep1FloatingBar(industryName) {
     if (!floatingBar || !floatingLabel) return;
     if (industryName) {
-      floatingLabel.textContent = `Selected: ${industryName}`;
+      floatingLabel.textContent = '1 of 4';
       floatingBar.removeAttribute('hidden');
     } else {
       floatingBar.setAttribute('hidden', '');
@@ -282,6 +282,42 @@ document.addEventListener('DOMContentLoaded', () => {
   if (emailInput && draft.email) emailInput.value = draft.email;
   if (phoneInput && draft.phone) phoneInput.value = draft.phone;
   if (cityInput && draft.city) cityInput.value = draft.city;
+
+  const photoInput = document.getElementById('profile-photo-input');
+  const removePhotoBtn = document.getElementById('remove-photo-btn');
+  if (removePhotoBtn && draft.profilePhoto) removePhotoBtn.removeAttribute('hidden');
+  if (photoInput) {
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 240; canvas.height = 240;
+          const ctx = canvas.getContext('2d');
+          const m = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 240, 240);
+          saveDraft({ profilePhoto: canvas.toDataURL('image/jpeg', 0.82) });
+          if (removePhotoBtn) removePhotoBtn.removeAttribute('hidden');
+          applyPaletteAttr();
+  renderPreviewAndOrder();
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  if (removePhotoBtn) {
+    removePhotoBtn.addEventListener('click', () => {
+      saveDraft({ profilePhoto: '' });
+      if (photoInput) photoInput.value = '';
+      removePhotoBtn.setAttribute('hidden', '');
+      renderPreviewAndOrder();
+    });
+  }
+
 
   /** @type {Array<[HTMLInputElement | null, string]>} */
   const personalFields = [
@@ -1439,6 +1475,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     return {
       fullName,
+      profilePhoto: d.profilePhoto || '',
       city: (d.city || '').trim(),
       phone: (d.phone || '').trim(),
       email: (d.email || '').trim(),
@@ -1546,13 +1583,26 @@ document.addEventListener('DOMContentLoaded', () => {
       data.contactParts.length ? data.contactParts.join(' • ') : 'Your contact details'
     );
 
-    paper.innerHTML = `
-      <header class="cv-header">
-        <h1 class="cv-name">${nameHtml}</h1>
-        <p class="cv-contact">${contactHtml}</p>
-      </header>
-      ${activeKeys.map((key) => renderSectionHtml(key, data)).join('')}
-    `;
+    const selectedTpl = document.querySelector('input[name="cvTemplate"]:checked')?.value || 'ats';
+    const selectedPal = document.querySelector('input[name="cvPalette"]:checked')?.value || 'spanisa';
+    paper.setAttribute('data-palette', selectedPal);
+    const photoTag = data.profilePhoto ? `<img src="${data.profilePhoto}" alt="Profile photo" class="cv-profile-photo">` : '';
+    if (selectedTpl === 'executive') {
+      const sideKeys = new Set(['skills', 'languages', 'certifications', 'references']);
+      const sidebarHtml = activeKeys.filter((k) => sideKeys.has(k)).map((k) => renderSectionHtml(k, data)).join('');
+      const mainHtml = activeKeys.filter((k) => !sideKeys.has(k)).map((k) => renderSectionHtml(k, data)).join('');
+      paper.innerHTML = `<div class="cv-exec-layout"><aside class="cv-exec-sidebar">${photoTag}<h1 class="cv-name">${nameHtml}</h1><div class="cv-exec-contact">${data.contactParts.map((c) => `<div>${escapeHtml(c)}</div>`).join('')}</div>${sidebarHtml}</aside><div class="cv-exec-main">${mainHtml}</div></div>`;
+    } else if (selectedTpl === 'student') {
+      paper.innerHTML = `<header class="cv-header cv-banner-header"><div class="cv-banner-flex">${photoTag}<div><h1 class="cv-name">${nameHtml}</h1><p class="cv-contact">${contactHtml}</p></div></div></header>${activeKeys.map((key) => renderSectionHtml(key, data)).join('')}`;
+    } else if (selectedTpl === 'minimalist') {
+      const parts = (data.fullName || 'Your Name').trim().split(/\s+/);
+      const first = escapeHtml(parts[0] || '');
+      const rest = escapeHtml(parts.slice(1).join(' '));
+      const splitName = rest ? `<span class="cv-name-light">${first}</span> <strong>${rest}</strong>` : first;
+      paper.innerHTML = `<header class="cv-header"><h1 class="cv-name">${splitName}</h1><p class="cv-contact">${contactHtml}</p></header>${activeKeys.map((key) => renderSectionHtml(key, data)).join('')}`;
+    } else {
+      paper.innerHTML = `<header class="cv-header"><h1 class="cv-name">${nameHtml}</h1><p class="cv-contact">${contactHtml}</p></header>${activeKeys.map((key) => renderSectionHtml(key, data)).join('')}`;
+    }
 
     if (warningEl) {
       const isMissingRequired =
@@ -1602,6 +1652,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const paper = document.getElementById('cv-paper');
       if (paper) {
         paper.className = `cv-paper template-${radio.value}`;
+        renderPreviewAndOrder();
       }
     });
   });
@@ -1695,9 +1746,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const TEMPLATE_NAMES = {
     ats: 'ATS-Friendly',
     minimalist: 'Minimalist',
-    student: 'Student / Entry-Level',
-    serif: 'Elegant Serif',
-    executive: 'Executive',
+    student: 'Editorial Banner',
+    timeline: 'Clean Left-Rail Timeline',
+    serif: 'Classic Left-Label Formal',
+    executive: 'Executive Split',
     print: 'Print-Optimised',
     tech: 'Developer / Tech'
   };
@@ -1881,4 +1933,379 @@ document.addEventListener('DOMContentLoaded', () => {
       reader.readAsText(file);
     });
   }
+})();
+
+
+// Instant live preview for Colour Palette & Template selection
+document.addEventListener('change', (e) => {
+  const target = e.target;
+  if (!target || target.name !== 'cvPalette') return;
+  const pal = target.value || 'spanisa';
+  const paperEl = document.getElementById('cv-paper');
+  if (paperEl) paperEl.setAttribute('data-palette', pal);
+  try {
+    const raw = localStorage.getItem('spanisa_cv_draft_v1');
+    const obj = raw ? JSON.parse(raw) : {};
+    obj.cvPalette = pal;
+    const tplRadio = document.querySelector('input[name="cvTemplate"]:checked');
+    if (tplRadio && tplRadio.value === 'ats' && pal !== 'spanisa') {
+      const minRadio = document.querySelector('input[name="cvTemplate"][value="minimalist"]');
+      if (minRadio) {
+        minRadio.checked = true;
+        obj.cvTemplate = 'minimalist';
+        if (paperEl) paperEl.className = 'cv-paper template-minimalist';
+      }
+    }
+    localStorage.setItem('spanisa_cv_draft_v1', JSON.stringify(obj));
+  } catch (err) {}
+});
+window.addEventListener('DOMContentLoaded', () => {
+  const checkedPal = document.querySelector('input[name="cvPalette"]:checked');
+  const paperEl = document.getElementById('cv-paper');
+  if (checkedPal && paperEl) paperEl.setAttribute('data-palette', checkedPal.value);
+});
+
+
+// Auto-disappearing guidance toast when tapping "Load CV"
+document.addEventListener('click', (e) => {
+  const loadBtn = e.target && e.target.closest('[data-load-cv-backup]');
+  if (!loadBtn) return;
+  let toast = document.getElementById('spanisa-load-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'spanisa-load-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    toast.className = 'spanisa-toast';
+    document.body.appendChild(toast);
+  }
+  toast.innerHTML = '<strong>Load saved backup (.json):</strong> Pick <em>spanisa-cv-backup.json</em> from your <strong>Downloads</strong> folder (available once you have saved a backup in Step 4).';
+  toast.classList.add('is-visible');
+  clearTimeout(window.__spanisaToastTimer);
+  window.__spanisaToastTimer = setTimeout(() => {
+    toast.classList.remove('is-visible');
+  }, 4500);
+}, true);
+
+
+// South African 3-3-4 phone number formatter (082 123 4567)
+function formatSaPhone(val) {
+  let digits = String(val || '').replace(/\D/g, '');
+  if (digits.startsWith('27') && digits.length === 11) digits = '0' + digits.slice(2);
+  if (digits.length > 10) digits = digits.slice(0, 10);
+  if (digits.length <= 3) return digits;
+  if (digits.length <= 6) return digits.slice(0, 3) + ' ' + digits.slice(3);
+  return digits.slice(0, 3) + ' ' + digits.slice(3, 6) + ' ' + digits.slice(6);
+}
+document.addEventListener('input', (e) => {
+  const el = e.target;
+  if (!el || el.tagName !== 'INPUT') return;
+  if (el.id === 'phone-input' || el.classList.contains('ref-phone') || el.type === 'tel') {
+    const formatted = formatSaPhone(el.value);
+    if (el.value !== formatted) el.value = formatted;
+  }
+}, true);
+
+
+// Quick-pick NSC Matric subject appends cleanly to the Education subjects textarea
+document.addEventListener('change', (e) => {
+  const sel = e.target;
+  if (!sel || !sel.classList.contains('nsc-subject-picker') || !sel.value) return;
+  const card = sel.closest('.repeatable-card, .entry-card, div');
+  const ta = card && card.querySelector('.edu-subjects');
+  if (ta) {
+    const entry = sel.value + ' (%)';
+    ta.value = ta.value.trim() ? ta.value.trim().replace(/,\s*$/, '') + ', ' + entry : entry;
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    ta.focus();
+  }
+  sel.selectedIndex = 0;
+});
+
+(function initTranscriptEducation() {
+  const NSC = [
+    'English HL', 'English FAL', 'isiZulu HL', 'isiXhosa HL', 'Sepedi HL',
+    'Setswana HL', 'Afrikaans FAL', 'Mathematics', 'Maths Literacy',
+    'Physical Sciences', 'Life Sciences', 'Accounting', 'Business Studies',
+    'Economics', 'Geography', 'History', 'Information Tech', 'CAT',
+    'Tourism', 'Life Orientation'
+  ];
+
+  const sync = (grid, ta, wrap) => {
+    const out = [];
+    const activeNames = new Set();
+    grid.querySelectorAll('.tr-row').forEach((r) => {
+      const s = r.querySelector('.tr-subj').value.trim();
+      const g = r.querySelector('.tr-grd').value.trim();
+      if (s) {
+        activeNames.add(s.toLowerCase());
+        out.push(g ? `${s} | ${g}` : s);
+      }
+    });
+    if (wrap) {
+      wrap.querySelectorAll('.tr-chip').forEach((ch) => {
+        ch.classList.toggle('is-selected', activeNames.has(ch.dataset.n.toLowerCase()));
+      });
+    }
+    ta.value = out.join('\n');
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+
+  const addRow = (grid, ta, wrap, subj = '', grd = '', focusGrade = false) => {
+    const row = document.createElement('div');
+    row.className = 'tr-row';
+    row.innerHTML = `<input type="text" class="field-input tr-subj" placeholder="Subject / Module"><input type="text" class="field-input tr-grd" placeholder="Grade"><button type="button" class="tr-del" aria-label="Remove">&times;</button>`;
+    const subjIn = row.querySelector('.tr-subj');
+    const grdIn = row.querySelector('.tr-grd');
+    subjIn.value = subj;
+    grdIn.value = grd;
+    row.addEventListener('input', () => sync(grid, ta, wrap));
+    row.querySelector('.tr-del').onclick = () => { row.remove(); sync(grid, ta, wrap); };
+    grid.appendChild(row);
+    sync(grid, ta, wrap);
+    if (focusGrade) grdIn.focus();
+  };
+
+  const mount = (ta) => {
+    if (!ta || ta.dataset.trMounted) return;
+    ta.dataset.trMounted = '1';
+    const wrap = document.createElement('div');
+    wrap.className = 'tr-widget';
+    wrap.innerHTML = `<div class="tr-nsc-panel"><span class="tr-panel-title">Suggested subjects for Grade 12 (NSC):</span><div class="tr-chip-list">${NSC.map((n) => `<button type="button" class="tr-chip" data-n="${n}">${n}</button>`).join('')}</div></div><div class="tr-head"><span>Subject / Module</span><span>Grade (opt.)</span><span></span></div><div class="tr-grid"></div><button type="button" class="btn-secondary tr-add-btn" style="margin-top:0.4rem;padding:0.35rem 0.65rem;font-size:0.8rem;">+ Add subject / module</button>`;
+    const grid = wrap.querySelector('.tr-grid');
+
+    (ta.value || '').split('\n').map(l => l.trim()).filter(Boolean).forEach((l) => {
+      const p = l.split('|').map(x => x.trim());
+      if (p.length >= 3) addRow(grid, ta, wrap, p[1] || p[0], p[2] || '');
+      else addRow(grid, ta, wrap, p[0] || '', p[1] || '');
+    });
+
+    wrap.querySelectorAll('.tr-chip').forEach((ch) => {
+      ch.onclick = () => {
+        const target = ch.dataset.n;
+        const existingRow = Array.from(grid.querySelectorAll('.tr-row')).find(
+          (r) => r.querySelector('.tr-subj').value.trim().toLowerCase() === target.toLowerCase()
+        );
+        if (existingRow) {
+          existingRow.remove();
+          sync(grid, ta, wrap);
+        } else {
+          addRow(grid, ta, wrap, target, '', true);
+        }
+      };
+    });
+
+    wrap.querySelector('.tr-add-btn').onclick = () => addRow(grid, ta, wrap, '', '', false);
+    ta.style.display = 'none';
+    ta.parentNode.insertBefore(wrap, ta);
+  };
+
+  const scan = () => document.querySelectorAll('textarea').forEach((ta) => {
+    const lbl = ta.closest('.form-group')?.querySelector('label')?.textContent || '';
+    if (/subjects or details/i.test(lbl) || ta.classList.contains('edu-details') || ta.classList.contains('edu-subjects')) mount(ta);
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    scan();
+    new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  });
+})();
+
+(function initEduPreviewTable() {
+  const renderTables = () => {
+    const paper = document.getElementById('cv-paper'); if (!paper) return;
+    const isAts = paper.classList.contains('template-ats');
+    paper.querySelectorAll('p, div').forEach((el) => {
+      if (el.children.length > 0 || !(el.textContent || '').includes('|')) return;
+      const lines = el.textContent.split('\n').map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return;
+      if (isAts) {
+        el.textContent = lines.map(l => l.split('|').map(x => x.trim()).filter(Boolean).join(': ')).join(' • ');
+        return;
+      }
+      const tbl = document.createElement('table'); tbl.className = 'cv-transcript-table';
+      tbl.innerHTML = '<tbody>' + lines.map(l => {
+        let [s, g] = l.split('|').map(x => x.trim()); if (g && /^\d{1,3}$/.test(g)) g = g + '%';
+        return `<tr><td>${s || ''}</td><td>${g || ''}</td></tr>`;
+      }).join('') + '</tbody>';
+      el.replaceWith(tbl);
+    });
+  };
+  window.addEventListener('DOMContentLoaded', () => {
+    const p = document.getElementById('cv-paper');
+    if (p) { new MutationObserver(renderTables).observe(p, { childList: true, subtree: true }); renderTables(); }
+  });
+})();
+
+// ============================================================================
+// STEP 1: COMPACT INDUSTRY DROPDOWN WITH "OTHER INDUSTRY" CUSTOM INPUT
+// ============================================================================
+(function initIndustryDropdown() {
+  function mountIndustrySelect() {
+    if (document.getElementById('industry-select-dropdown')) return;
+    const step1 = document.getElementById('step-1') || document.body;
+    const radios = Array.from(step1.querySelectorAll('input[type="radio"]')).filter(
+      (r) => r.name !== 'cvTemplate' && r.name !== 'cvPalette'
+    );
+    if (radios.length < 3) return;
+    const groupWrap = radios[0].closest('.radio-card-group, [role="radiogroup"], .options-grid') || radios[0].closest('label')?.parentElement;
+    if (!groupWrap) return;
+
+    const customInput = step1.querySelector('input[type="text"]');
+    const sel = document.createElement('select');
+    sel.className = 'field-input';
+    sel.id = 'industry-select-dropdown';
+    sel.setAttribute('aria-label', 'Select your industry');
+    sel.innerHTML = `<option value="">Choose an industry (optional)...</option>` +
+      radios.map((r) => {
+        const lbl = r.closest('label');
+        const title = lbl?.querySelector('.radio-card-title')?.textContent.trim() || lbl?.textContent.trim().split('\n')[0] || r.value;
+        return `<option value="${r.value}" ${r.checked ? 'selected' : ''}>${title}</option>`;
+      }).join('') +
+      `<option value="__other__">Other industry (type your own)</option>`;
+
+    if (customInput && customInput.value.trim() && !radios.some((r) => r.checked)) {
+      sel.value = '__other__';
+    }
+
+    sel.addEventListener('change', () => {
+      if (sel.value === '__other__') {
+        radios.forEach((r) => { r.checked = false; });
+        if (customInput) {
+          const wrap = customInput.closest('.form-group') || customInput;
+          wrap.style.display = '';
+          customInput.focus();
+        }
+      } else {
+        const match = radios.find((r) => r.value === sel.value);
+        if (match) {
+          match.checked = true;
+          match.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        if (customInput && sel.value) {
+          customInput.value = '';
+          customInput.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+    });
+
+    groupWrap.style.display = 'none';
+    groupWrap.parentNode.insertBefore(sel, groupWrap);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    mountIndustrySelect();
+    new MutationObserver(mountIndustrySelect).observe(document.body, { childList: true, subtree: true });
+  });
+})();
+
+// ============================================================================
+// INDUSTRY-TO-CORE-SKILLS CLICK-TO-TOGGLE SUGGESTIONS
+// ============================================================================
+(function initIndustrySkillsHelper() {
+  const SKILL_BANK = {
+    administration: ['Office Administration', 'Microsoft Office (Word, Excel)', 'Data Capturing', 'Records Management', 'Filing & Archiving', 'Minute Taking', 'Calendar & Diary Management', 'Switchboard & Reception', 'Report Writing', 'Customer Service'],
+    retail: ['Point of Sale (POS)', 'Cash Handling & Till Balancing', 'Stock Control & Merchandising', 'Customer Service', 'Sales & Upselling', 'Stocktaking', 'Loss Prevention', 'Store Opening & Closing', 'Product Knowledge', 'Teamwork'],
+    bpo: ['Inbound & Outbound Calls', 'CRM Systems', 'Customer Query Resolution', 'Active Listening', 'Typing & Data Capture', 'Call Centre Etiquette', 'Complaint Handling', 'Time Management', 'Escalation Management', 'Multitasking'],
+    hospitality: ['Food & Beverage Service', 'POS Order Processing', 'Hygiene & Food Safety', 'Guest Relations', 'Table Management', 'Cash & Card Reconciliation', 'Stock Rotation (FIFO)', 'Housekeeping Standards', 'Team Coordination', 'Problem Solving'],
+    it: ['Technical Support', 'Microsoft 365 Administration', 'Hardware & Software Troubleshooting', 'Networking Fundamentals', 'HTML, CSS & JavaScript', 'SQL & Databases', 'Ticketing Systems', 'Cybersecurity Awareness', 'System Documentation', 'Attention to Detail'],
+    finance: ['Bookkeeping', 'Accounts Payable & Receivable', 'Bank Reconciliations', 'Microsoft Excel (Pivot Tables)', 'Payroll Administration', 'Invoicing & Billing', 'VAT & SARS eFiling Basics', 'Sage / Pastel', 'Financial Reporting', 'Accuracy & Numeracy'],
+    healthcare: ['Patient Care & Triage', 'Vital Signs Monitoring', 'Infection Control', 'Medical Record Keeping', 'First Aid & BLS', 'Patient Confidentiality (POPIA)', 'Medication Administration', 'Empathy & Communication', 'Clinical Hygiene', 'Teamwork'],
+    logistics: ['Valid Driver’s Licence (Code 8/10/14)', 'PrDP (Professional Driving Permit)', 'Route Planning & Navigation', 'Delivery Verification & PODs', 'Vehicle Pre-Trip Inspections', 'Warehouse Picking & Packing', 'Inventory Control', 'Load Securing', 'Timekeeping', 'Safety Compliance'],
+    security: ['PSIRA Registered', 'Access Control & Visitor Screening', 'Patrol & Perimeter Monitoring', 'CCTV Surveillance', 'Incident Reporting', 'Emergency Response', 'Conflict De-escalation', 'Radio Communication', 'Vigilance & Integrity', 'First Aid'],
+    education: ['Lesson Planning & Facilitation', 'Classroom Management', 'Learner Assessment & Marking', 'SA-SAMS Administration', 'Learner Support & Mentoring', 'Parent Communication', 'Record Keeping', 'Curriculum Delivery', 'Patience & Adaptability', 'Microsoft Office'],
+    general: ['Communication Skills', 'Microsoft Office (Word, Excel)', 'Customer Service', 'Time Management', 'Problem Solving', 'Teamwork & Collaboration', 'Data Capturing', 'Attention to Detail', 'Adaptability', 'Work Ethic']
+  };
+
+  function getSelectedIndustry() {
+    const sel = document.getElementById('industry-select-dropdown');
+    const custom = document.querySelector('#step-1 input[type="text"]');
+    if (sel && sel.value && sel.value !== '__other__') {
+      return { key: sel.value.toLowerCase(), label: sel.options[sel.selectedIndex]?.text || sel.value };
+    }
+    if (custom && custom.value.trim()) {
+      return { key: custom.value.trim().toLowerCase(), label: custom.value.trim() };
+    }
+    const checkedRadio = document.querySelector('#step-1 input[type="radio"]:checked');
+    if (checkedRadio) {
+      const lbl = checkedRadio.closest('label')?.querySelector('.radio-card-title')?.textContent.trim() || checkedRadio.value;
+      return { key: checkedRadio.value.toLowerCase(), label: lbl };
+    }
+    return { key: 'general', label: '' };
+  }
+
+  function matchSkills(key) {
+    if (/admin|office|clerk|recept/i.test(key)) return SKILL_BANK.administration;
+    if (/retail|sales|shop|store|cashier/i.test(key)) return SKILL_BANK.retail;
+    if (/bpo|call|contact|support/i.test(key)) return SKILL_BANK.bpo;
+    if (/hospit|hotel|food|chef|wait/i.test(key)) return SKILL_BANK.hospitality;
+    if (/it|tech|software|data|computer/i.test(key)) return SKILL_BANK.it;
+    if (/financ|account|bank|bookkeep/i.test(key)) return SKILL_BANK.finance;
+    if (/health|nurs|care|medic/i.test(key)) return SKILL_BANK.healthcare;
+    if (/logist|driv|warehous|supply|transport/i.test(key)) return SKILL_BANK.logistics;
+    if (/secur|guard|protect/i.test(key)) return SKILL_BANK.security;
+    if (/educat|teach|school|tutor/i.test(key)) return SKILL_BANK.education;
+    return SKILL_BANK.general;
+  }
+
+  function refreshSkillPanel() {
+    const skillsBox = Array.from(document.querySelectorAll('textarea, input[type="text"]')).find((el) => {
+      const lbl = el.closest('.form-group')?.querySelector('label')?.textContent || '';
+      return /core skills|skills/i.test(lbl) && !el.closest('#step-1');
+    });
+    if (!skillsBox) return;
+
+    let panel = document.getElementById('industry-skills-panel');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'industry-skills-panel';
+      panel.className = 'ind-skills-panel';
+      skillsBox.parentNode.insertBefore(panel, skillsBox);
+      skillsBox.addEventListener('input', syncChipStates);
+    }
+
+    const { key, label } = getSelectedIndustry();
+    const list = matchSkills(key);
+    panel.innerHTML = `<span class="ind-skills-title">Suggested skills${label ? ' for ' + label : ''} (tap to add/remove):</span><div class="ind-skills-cloud">${list.map((s) => `<button type="button" class="ind-skill-chip" data-skill="${s}">${s}</button>`).join('')}</div>`;
+
+    panel.querySelectorAll('.ind-skill-chip').forEach((chip) => {
+      chip.onclick = () => {
+        const sk = chip.dataset.skill;
+        const current = skillsBox.value.split(',').map((x) => x.trim()).filter(Boolean);
+        const idx = current.findIndex((x) => x.toLowerCase() === sk.toLowerCase());
+        if (idx >= 0) current.splice(idx, 1);
+        else current.push(sk);
+        skillsBox.value = current.join(', ');
+        skillsBox.dispatchEvent(new Event('input', { bubbles: true }));
+        syncChipStates();
+      };
+    });
+    syncChipStates();
+  }
+
+  function syncChipStates() {
+    const panel = document.getElementById('industry-skills-panel');
+    const skillsBox = panel?.nextElementSibling;
+    if (!panel || !skillsBox) return;
+    const active = new Set(skillsBox.value.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean));
+    panel.querySelectorAll('.ind-skill-chip').forEach((ch) => {
+      ch.classList.toggle('is-picked', active.has(ch.dataset.skill.toLowerCase()));
+    });
+  }
+
+  document.addEventListener('change', (e) => {
+    if (e.target && (e.target.id === 'industry-select-dropdown' || e.target.closest('#step-1'))) {
+      const sel = document.getElementById('industry-select-dropdown');
+      const customWrap = document.querySelector('#step-1 input[type="text"]')?.closest('.form-group');
+      if (sel && customWrap) {
+        customWrap.style.display = (sel.value === '__other__' || !sel.value) ? '' : 'none';
+      }
+      refreshSkillPanel();
+    }
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    refreshSkillPanel();
+    new MutationObserver(refreshSkillPanel).observe(document.body, { childList: true, subtree: true });
+  });
 })();

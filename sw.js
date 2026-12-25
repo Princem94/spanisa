@@ -10,7 +10,7 @@ const ASSETS_TO_CACHE = [
   './styles.css',
   './builder.js',
   './manifest.json',
-  './cv_logo.svg',
+  './cv_logo.png',
   './cv_logo.png',
   './cvbuilderhero.jpg'
 ];
