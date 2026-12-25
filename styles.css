@@ -2533,3 +2533,61 @@ button.btn-primary {
     display: none !important;
   }
 }
+
+
+/* ==========================================================================
+   41. DESKTOP-ONLY HERO SIDEBAR ACROSS ALL PAGES & BUILDER STAGES (1-4)
+   ========================================================================== */
+.desktop-hero-aside,
+.builder-aside {
+  display: none !important;
+}
+
+@media (min-width: 992px) {
+  .desktop-hero-aside,
+  .builder-aside {
+    display: block !important;
+    position: sticky !important;
+    top: 1.75rem !important;
+    align-self: start !important;
+  }
+
+  .aside-hero-card {
+    background: var(--card-white, #FFFFFF);
+    border: 1.5px solid var(--ink-black, #141414);
+    border-radius: 16px;
+    padding: 1.15rem;
+    box-shadow: 0 6px 20px rgba(20, 20, 20, 0.06);
+  }
+
+  .aside-hero-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+
+  .aside-hero-caption {
+    margin: 0.85rem 0 0;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: var(--ink-muted, #4A4A4A);
+  }
+
+  /* Two-column layout with sticky hero on Privacy & Accessibility pages */
+  .page-container.policy-desktop-grid {
+    max-width: 1160px !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 680px) minmax(300px, 1fr) !important;
+    gap: 2.75rem !important;
+    align-items: start !important;
+  }
+}
+
+@media print {
+  .desktop-hero-aside,
+  .builder-aside {
+    display: none !important;
+  }
+}
