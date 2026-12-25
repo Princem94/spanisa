@@ -1,0 +1,35 @@
+<svg xmlns="http://w3.org" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Dark green rounded square background -->
+  <rect x="0" y="0" width="1024" height="1024" rx="230" ry="230" fill="#144522"/>
+
+  <!-- White document sheet with folded top-right corner -->
+  <path d="M 270 145
+           H 565
+           L 745 325
+           V 825
+           A 55 55 0 0 1 690 880
+           H 270
+           A 55 55 0 0 1 215 825
+           V 200
+           A 55 55 0 0 1 270 145 Z" fill="#FFFFFF"/>
+
+  <!-- Folded corner cutout & flap -->
+  <path d="M 555 145 L 745 335 H 595 A 40 40 0 0 1 555 295 Z" fill="#144522"/>
+  <path d="M 580 165 L 725 310 H 605 A 25 25 0 0 1 580 285 Z" fill="#FFFFFF"/>
+
+  <!-- Three horizontal CV text lines -->
+  <rect x="315" y="370" width="230" height="44" rx="22" fill="#144522"/>
+  <rect x="315" y="485" width="290" height="44" rx="22" fill="#144522"/>
+  <rect x="315" y="600" width="250" height="44" rx="22" fill="#144522"/>
+
+  <!-- Gold checkmark badge -->
+  <circle cx="725" cy="730" r="185" fill="#EAB31A"/>
+
+  <!-- White checkmark inside gold badge -->
+  <path d="M 645 735 L 700 790 L 810 680"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="46"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+</svg>

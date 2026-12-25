@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spanisa-v37';
+const CACHE_NAME = 'spanisa-v38';
 
 // Core files required for SpaniSA to work offline
 const ASSETS_TO_CACHE = [
@@ -10,7 +10,8 @@ const ASSETS_TO_CACHE = [
   './styles.css',
   './builder.js',
   './manifest.json',
-  './cvbuilderlogo.jpg',
+  './cv_logo.svg',
+  './cv_logo.png',
   './cvbuilderhero.jpg'
 ];
 
