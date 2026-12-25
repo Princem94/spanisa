@@ -2518,3 +2518,118 @@ document.addEventListener('click', (e) => {
   window.addEventListener('DOMContentLoaded', () => setTimeout(convertManualEducationBlocks, 80));
   setTimeout(convertManualEducationBlocks, 120);
 })();
+
+// ============================================================================
+// SPANISA 2-COLUMN VISUAL TEMPLATES (PRO EMERALD SIDEBAR & ASYMMETRIC SPLIT)
+// ============================================================================
+(function initSpaniSaCustomVisualTemplates() {
+  const SIDE_KEYS = new Set(['skills', 'languages', 'certifications', 'awards']);
+
+  function getSelectedTpl() {
+    const el = document.querySelector('input[name="cvTemplate"]:checked');
+    return el ? el.value : 'ats';
+  }
+
+  function getInitials(name) {
+    const p = (name || 'Your Name').trim().split(/\s+/);
+    return ((p[0]?.[0] || 'S') + (p[1]?.[0] || '')).toUpperCase();
+  }
+
+  function avatarHtml(draft, fullName) {
+    const pic = draft.photoDataUrl || draft.profilePhoto || '';
+    if (pic && pic.startsWith('data:image')) {
+      return '<div class="sp-round-pic"><img src="' + pic + '" alt="' + escapeHtml(fullName) + '" /></div>';
+    }
+    return '<div class="sp-round-pic sp-round-initials">' + escapeHtml(getInitials(fullName)) + '</div>';
+  }
+
+  function skillBarsHtml(list) {
+    if (!list || !list.length) return '<p style="font-size:0.82rem;opacity:0.8;">Add skills in Step 3.</p>';
+    const pcts =;
+    return '<div class="sp-bars">' + list.map(function(s, i) {
+      const w = pcts[i % pcts.length];
+      return '<div class="sp-bar-row"><div class="sp-bar-lbl">' + escapeHtml(s) + '</div><div class="sp-bar-bg"><div class="sp-bar-fill" style="width:' + w + '%"></div></div></div>';
+    }).join('') + '</div>';
+  }
+
+  function renderCustomTwoCol() {
+    const paper = document.getElementById('cv-paper');
+    if (!paper) return;
+    const tpl = getSelectedTpl();
+    if (tpl !== 'pro-sidebar' && tpl !== 'asymmetric-split') return;
+    if (paper.dataset.spRendered === tpl) return;
+
+    const draft = typeof loadDraft === 'function' ? loadDraft() : {};
+    const data = typeof collectCvData === 'function' ? collectCvData() : null;
+    if (!data) return;
+
+    const keys = typeof getActiveSectionKeys === 'function' ? getActiveSectionKeys(data) : [];
+    const sideKeys = keys.filter(function(k) { return SIDE_KEYS.has(k); });
+    const mainKeys = keys.filter(function(k) { return !SIDE_KEYS.has(k); });
+
+    const renderSide = function(k) {
+      if (k === 'skills') {
+        return '<section class="cv-section"><h2 class="cv-section-title">Core Skills</h2>' + skillBarsHtml(data.skillsList) + '</section>';
+      }
+      if (k === 'languages') {
+        return '<section class="cv-section"><h2 class="cv-section-title">Languages</h2><div class="sp-pills">' +
+          data.languages.map(function(l) { return '<span class="sp-pill">' + escapeHtml(l) + '</span>'; }).join('') +
+          '</div></section>';
+      }
+      return renderSectionHtml(k, data);
+    };
+
+    const pic = avatarHtml(draft, data.fullName || 'Your Name');
+    const name = escapeHtml(data.fullName || 'Your Name');
+    const role = draft.industry ? '<p class="sp-role">' + escapeHtml(draft.industry) + '</p>' : '';
+    const contacts = data.contactParts.map(function(c) { return '<span>' + escapeHtml(c) + '</span>'; }).join('');
+
+    if (tpl === 'pro-sidebar') {
+      paper.innerHTML =
+        '<div class="sp-grid-sidebar">' +
+          '<aside class="sp-side">' +
+            pic +
+            '<div class="sp-id"><h1 class="cv-name">' + name + '</h1>' + role + '</div>' +
+            '<div class="sp-contacts">' + (contacts || '<span>Your contact details</span>') + '</div>' +
+            sideKeys.map(renderSide).join('') +
+          '</aside>' +
+          '<div class="sp-main">' +
+            mainKeys.map(function(k) { return renderSectionHtml(k, data); }).join('') +
+          '</div>' +
+        '</div>';
+    } else {
+      paper.innerHTML =
+        '<div class="sp-grid-split">' +
+          '<header class="sp-banner">' +
+            pic +
+            '<div class="sp-banner-info"><h1 class="cv-name">' + name + '</h1>' + role +
+            '<div class="sp-banner-contacts">' + (contacts || '<span>Your contact details</span>') + '</div></div>' +
+          '</header>' +
+          '<div class="sp-split-cols">' +
+            '<div class="sp-main">' + mainKeys.map(function(k) { return renderSectionHtml(k, data); }).join('') + '</div>' +
+            '<aside class="sp-side">' + sideKeys.map(renderSide).join('') + '</aside>' +
+          '</div>' +
+        '</div>';
+    }
+    paper.dataset.spRendered = tpl;
+  }
+
+  document.addEventListener('change', function(e) {
+    if (e.target && e.target.name === 'cvTemplate') {
+      const paper = document.getElementById('cv-paper');
+      if (paper) delete paper.dataset.spRendered;
+      if (typeof renderPreviewAndOrder === 'function') renderPreviewAndOrder();
+      setTimeout(renderCustomTwoCol, 15);
+    }
+  });
+
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.closest('#to-step-4, #to-step-4-floating, [data-step="4"], .palette-swatch, .radio-card')) {
+      const paper = document.getElementById('cv-paper');
+      if (paper) delete paper.dataset.spRendered;
+      setTimeout(renderCustomTwoCol, 30);
+    }
+  });
+
+  window.addEventListener('DOMContentLoaded', function() { setTimeout(renderCustomTwoCol, 150); });
+})();
