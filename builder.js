@@ -2416,3 +2416,68 @@ document.addEventListener('click', (e) => {
   });
   window.addEventListener('DOMContentLoaded', () => setTimeout(splitSubjectsIntoLines, 120));
 })();
+
+
+// Universal Matric-style bold subject rows for ALL Education qualifications (Matric, Bachelor, Diploma, etc.)
+(function unifyEducationSubjectRows() {
+  function parseSubjectLine(line) {
+    const clean = line.trim();
+    if (!clean) return null;
+    // Match optional trailing grade/mark like "73%", "85%", "A", "Distinction", "(75%)"
+    const m = clean.match(/^(.+?)(?:\s*[-–:|()]\s*|\s+)(\d{1,3}%|[A-F][+-]?|Distinction)\)?$/i);
+    if (m) {
+      return { name: m[1].trim(), mark: m[2].trim() };
+    }
+    return { name: clean, mark: '' };
+  }
+
+  function splitFreeformSubjects(raw) {
+    if (!raw) return [];
+    if (/\r?\n/.test(raw)) {
+      return raw.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    }
+    if (/[;,]/.test(raw)) {
+      return raw.split(/\s*[;,]\s*/).map((s) => s.trim()).filter(Boolean);
+    }
+    // Handle space-separated capitalized subjects like "Drama and film studies History English Setswana for beginners Heritage Studies"
+    const chunks = raw.split(/\s+(?=[A-Z][a-z]+(?:\s+(?:and|for|of|in|studies|Studies|HL|FAL|SAL)\b)?)/);
+    return chunks.length > 1 ? chunks.map((s) => s.trim()).filter(Boolean) : [raw.trim()];
+  }
+
+  function renderUniversalEduRows() {
+    document.querySelectorAll('#cv-paper .cv-entry-details, #cv-paper .cv-edu-details, #cv-paper .cv-text').forEach((el) => {
+      const entry = el.closest('.cv-entry');
+      const secTitle = entry?.closest('.cv-section')?.querySelector('.cv-section-title')?.textContent || '';
+      if (!/education/i.test(secTitle)) return;
+      if (el.querySelector('table, .cv-nsc-table, .cv-subjects-table')) return;
+
+      const raw = (el.innerText || el.textContent || '').trim();
+      if (!raw) return;
+
+      const lines = splitFreeformSubjects(raw);
+      const parsed = lines.map(parseSubjectLine).filter(Boolean);
+      if (!parsed.length) return;
+
+      const rowsHtml = parsed.map((item) => `
+        <tr class="cv-nsc-row">
+          <td class="cv-nsc-subj" style="font-weight:700; padding:0.28rem 0; border-bottom:1px solid rgba(20,20,20,0.08);">${item.name.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</td>
+          ${item.mark ? `<td class="cv-nsc-mark" style="font-weight:700; text-align:right; padding:0.28rem 0; border-bottom:1px solid rgba(20,20,20,0.08);">${item.mark.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</td>` : '<td class="cv-nsc-mark" style="padding:0.28rem 0; border-bottom:1px solid rgba(20,20,20,0.08);"></td>'}
+        </tr>
+      `).join('');
+
+      el.innerHTML = `<table class="cv-nsc-table cv-subjects-table" style="width:100%; border-collapse:collapse; margin-top:0.35rem;"><tbody>${rowsHtml}</tbody></table>`;
+    });
+  }
+
+  // Re-run whenever preview updates (typing, step navigation, template/palette switch)
+  const preview = document.getElementById('cv-paper');
+  if (preview) {
+    let timer = null;
+    new MutationObserver(() => {
+      clearTimeout(timer);
+      timer = setTimeout(renderUniversalEduRows, 25);
+    }).observe(preview, { childList: true, subtree: true });
+  }
+  window.addEventListener('DOMContentLoaded', () => setTimeout(renderUniversalEduRows, 100));
+  setTimeout(renderUniversalEduRows, 150);
+})();
