@@ -550,8 +550,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const stack = document.createElement('div');
     stack.className = 'form-stack';
 
-    const qualField = buildFieldGroup(`edu-qual-${uid}`, 'Qualification or grade', '(required)', 'For example: Matric (NSC), Grade 11, N4 Business Management.', 'input', 'qualification', { type: 'text', required: '' });
-    const schoolField = buildFieldGroup(`edu-school-${uid}`, 'School, college or university', '(required)', '', 'input', 'institution', { type: 'text', required: '' });
+    const qualField = buildFieldGroup(`edu-qual-${uid}`, 'Qualification or grade', '(recommended)', 'For example: Matric (NSC), Grade 11, N4 Business Management.', 'input', 'qualification', { type: 'text' });
+    const schoolField = buildFieldGroup(`edu-school-${uid}`, 'School, college or university', '(recommended)', '', 'input', 'institution', { type: 'text' });
     const startField = buildFieldGroup(`edu-start-${uid}`, 'Start year', '(optional)', '', 'input', 'startYear', { type: 'text', inputmode: 'numeric', maxlength: '4' });
     const endField = buildFieldGroup(`edu-end-${uid}`, 'End year', '(optional)', 'Or the year you expect to finish.', 'input', 'endYear', { type: 'text', inputmode: 'numeric', maxlength: '4' });
     const detailsField = buildFieldGroup(`edu-details-${uid}`, 'Subjects or details', '(optional)', 'For example: Maths, English, Accounting.', 'textarea', 'details', { rows: '3' });
@@ -682,9 +682,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const stack = document.createElement('div');
     stack.className = 'form-stack';
 
-    const titleField = buildFieldGroup(`exp-title-${uid}`, 'Job title or role', '(required)', 'For example: Cashier, Call Centre Agent, Security Officer.', 'input', 'jobTitle', { type: 'text', required: '' });
-    const companyField = buildFieldGroup(`exp-company-${uid}`, 'Company or organisation', '(required)', '', 'input', 'company', { type: 'text', required: '' });
-    const startField = buildFieldGroup(`exp-start-${uid}`, 'Start date', '(required)', 'For example: Jan 2024', 'input', 'startDate', { type: 'text', required: '' });
+    const titleField = buildFieldGroup(`exp-title-${uid}`, 'Job title or role', '(recommended)', 'For example: Cashier, Call Centre Agent, Security Officer.', 'input', 'jobTitle', { type: 'text' });
+    const companyField = buildFieldGroup(`exp-company-${uid}`, 'Company or organisation', '(recommended)', '', 'input', 'company', { type: 'text' });
+    const startField = buildFieldGroup(`exp-start-${uid}`, 'Start date', '(recommended)', 'For example: Jan 2024', 'input', 'startDate', { type: 'text' });
     const endField = buildFieldGroup(`exp-end-${uid}`, 'End date', '(optional)', 'For example: Nov 2025', 'input', 'endDate', { type: 'text' });
 
     const currentLabel = document.createElement('label');
@@ -698,7 +698,7 @@ document.addEventListener('DOMContentLoaded', () => {
     currentLabel.appendChild(currentSpan);
     endField.group.appendChild(currentLabel);
 
-    const dutiesField = buildFieldGroup(`exp-duties-${uid}`, 'Main duties and achievements', '(required)', 'Press Enter after each point (one per line).', 'textarea', 'duties', { rows: '4', required: '' });
+    const dutiesField = buildFieldGroup(`exp-duties-${uid}`, 'Main duties and achievements', '(recommended)', 'Press Enter after each point (one per line).', 'textarea', 'duties', { rows: '4' });
 
     stack.appendChild(titleField.group);
     stack.appendChild(companyField.group);
@@ -1078,7 +1078,7 @@ document.addEventListener('DOMContentLoaded', () => {
     itemTitlePrefix: 'Leadership role',
     storageKey: 'leadership',
     fields: [
-      { name: 'role', label: 'Role', tag: '(required)', hint: 'For example: Team Leader, SRC member, Netball captain.', type: 'input', attrs: { type: 'text', required: '' } },
+      { name: 'role', label: 'Role', tag: '(recommended)', hint: 'For example: Team Leader, SRC member, Netball captain.', type: 'input', attrs: { type: 'text' } },
       { name: 'organisation', label: 'Organisation, school or group', tag: '(optional)', hint: '', type: 'input', attrs: { type: 'text' } },
       { name: 'startDate', label: 'Start date', tag: '(optional)', hint: 'For example: Jan 2023', type: 'input', attrs: { type: 'text' } },
       { name: 'endDate', label: 'End date', tag: '(optional)', hint: 'Leave empty if you are still in this role.', type: 'input', attrs: { type: 'text' } },
@@ -1093,7 +1093,7 @@ document.addEventListener('DOMContentLoaded', () => {
     itemTitlePrefix: 'Project',
     storageKey: 'projects',
     fields: [
-      { name: 'title', label: 'Project name', tag: '(required)', hint: 'For example: Community Clean-Up Drive, Matric Science Expo.', type: 'input', attrs: { type: 'text', required: '' } },
+      { name: 'title', label: 'Project name', tag: '(recommended)', hint: 'For example: Community Clean-Up Drive, Matric Science Expo.', type: 'input', attrs: { type: 'text' } },
       { name: 'context', label: 'Where or when you did it', tag: '(optional)', hint: 'For example: Grade 12 CAT Project, 2024', type: 'input', attrs: { type: 'text' } },
       { name: 'description', label: 'What you built or achieved', tag: '(optional)', hint: 'One point per line.', type: 'textarea', attrs: { rows: '3' } }
     ]
@@ -1106,7 +1106,7 @@ document.addEventListener('DOMContentLoaded', () => {
     itemTitlePrefix: 'Volunteering',
     storageKey: 'volunteering',
     fields: [
-      { name: 'role', label: 'Role', tag: '(required)', hint: 'For example: Youth Mentor, Soup Kitchen Volunteer.', type: 'input', attrs: { type: 'text', required: '' } },
+      { name: 'role', label: 'Role', tag: '(recommended)', hint: 'For example: Youth Mentor, Soup Kitchen Volunteer.', type: 'input', attrs: { type: 'text' } },
       { name: 'organisation', label: 'Organisation or community', tag: '(optional)', hint: '', type: 'input', attrs: { type: 'text' } },
       { name: 'dates', label: 'Dates', tag: '(optional)', hint: 'For example: Jan 2024 – Nov 2024', type: 'input', attrs: { type: 'text' } },
       { name: 'details', label: 'What you did', tag: '(optional)', hint: 'One point per line.', type: 'textarea', attrs: { rows: '3' } }
@@ -1120,7 +1120,7 @@ document.addEventListener('DOMContentLoaded', () => {
     itemTitlePrefix: 'Award',
     storageKey: 'awards',
     fields: [
-      { name: 'title', label: 'Award or honour', tag: '(required)', hint: 'For example: Golden Key International Honour Society, Top Matric Learner.', type: 'input', attrs: { type: 'text', required: '' } },
+      { name: 'title', label: 'Award or honour', tag: '(recommended)', hint: 'For example: Golden Key International Honour Society, Top Matric Learner.', type: 'input', attrs: { type: 'text' } },
       { name: 'issuer', label: 'Institution or organisation', tag: '(optional)', hint: 'For example: University of Pretoria', type: 'input', attrs: { type: 'text' } },
       { name: 'year', label: 'Year', tag: '(optional)', hint: 'For example: 2024', type: 'input', attrs: { type: 'text', inputmode: 'numeric', maxlength: '4' } }
     ]
@@ -1133,7 +1133,7 @@ document.addEventListener('DOMContentLoaded', () => {
     itemTitlePrefix: 'Certificate',
     storageKey: 'certificates',
     fields: [
-      { name: 'name', label: 'Certificate, course or licence', tag: '(required)', hint: 'For example: Code 10 Driver’s Licence, PSIRA Grade C, First Aid Level 1.', type: 'input', attrs: { type: 'text', required: '' } },
+      { name: 'name', label: 'Certificate, course or licence', tag: '(recommended)', hint: 'For example: Code 10 Driver’s Licence, PSIRA Grade C, First Aid Level 1.', type: 'input', attrs: { type: 'text' } },
       { name: 'issuer', label: 'Provider or authority', tag: '(optional)', hint: 'For example: DLTC, PSIRA, St John Ambulance.', type: 'input', attrs: { type: 'text' } },
       { name: 'year', label: 'Year obtained', tag: '(optional)', hint: 'For example: 2024', type: 'input', attrs: { type: 'text', inputmode: 'numeric', maxlength: '4' } }
     ]
@@ -1216,10 +1216,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const stack = document.createElement('div');
     stack.className = 'form-stack';
 
-    const nameField = buildFieldGroup(`ref-name-${uid}`, 'Full name', '(required)', '', 'input', 'name', { type: 'text', required: '' });
+    const nameField = buildFieldGroup(`ref-name-${uid}`, 'Full name', '(recommended)', '', 'input', 'name', { type: 'text' });
     const titleField = buildFieldGroup(`ref-title-${uid}`, 'Job title', '(optional)', '', 'input', 'jobTitle', { type: 'text' });
     const companyField = buildFieldGroup(`ref-company-${uid}`, 'Company or organisation', '(optional)', '', 'input', 'company', { type: 'text' });
-    const contactField = buildFieldGroup(`ref-contact-${uid}`, 'Phone or email', '(required)', '', 'input', 'contact', { type: 'text', required: '' });
+    const contactField = buildFieldGroup(`ref-contact-${uid}`, 'Phone or email', '(recommended)', '', 'input', 'contact', { type: 'text' });
 
     stack.appendChild(nameField.group);
     stack.appendChild(titleField.group);
@@ -1321,33 +1321,6 @@ document.addEventListener('DOMContentLoaded', () => {
    * @returns {boolean}
    */
   function validateStep3() {
-    if (!step3Section) return true;
-    /** @type {NodeListOf<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>} */
-    const requiredFields = step3Section.querySelectorAll('[required]');
-    /** @type {HTMLElement | null} */
-    let firstInvalidField = null;
-
-    requiredFields.forEach((field) => {
-      if (field.closest('[hidden]')) {
-        field.classList.remove('input-invalid');
-        return;
-      }
-
-      if (!field.value.trim()) {
-        field.classList.add('input-invalid');
-        if (!firstInvalidField) firstInvalidField = field;
-      } else {
-        field.classList.remove('input-invalid');
-      }
-    });
-
-    if (firstInvalidField) {
-      if (step3Error) step3Error.removeAttribute('hidden');
-      firstInvalidField.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      firstInvalidField.focus();
-      return false;
-    }
-
     if (step3Error) step3Error.setAttribute('hidden', '');
     return true;
   }
@@ -1835,22 +1808,6 @@ document.addEventListener('DOMContentLoaded', () => {
       syncVolunteeringToStorage();
       syncAwardsToStorage();
       if (typeof syncReferencesToStorage === 'function') syncReferencesToStorage();
-
-      const step3 = document.getElementById('step-3');
-      if (step3) {
-        const requiredFields = Array.from(step3.querySelectorAll('[required]')).filter(
-          (f) => !f.closest('[hidden]')
-        );
-        const firstEmpty = requiredFields.find((f) => !f.value.trim());
-        if (firstEmpty) {
-          requiredFields.forEach((f) => {
-            f.classList.toggle('input-invalid', !f.value.trim());
-          });
-          firstEmpty.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          firstEmpty.focus();
-          return;
-        }
-      }
 
       if (typeof renderPreviewAndOrder === 'function') renderPreviewAndOrder();
 

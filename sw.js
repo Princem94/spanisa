@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spanisa-v52';
+const CACHE_NAME = 'spanisa-v53';
 
 // Core files required for SpaniSA to work offline
 const ASSETS_TO_CACHE = [
