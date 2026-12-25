@@ -4,28 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#F6F2EA">
-    <meta name="description" content="Accessibility statement for SpaniSA — how we design our offline CV builder for every device and assistive technology.">
+    <meta name="description" content="Accessibility statement for SpaniSA — inclusive design for mobile phones, screen readers, keyboard users, and low mobile data.">
     <meta name="format-detection" content="telephone=no">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>Accessibility Statement — SpaniSA</title>
     <link rel="manifest" href="./manifest.json">
-    <link rel="apple-touch-icon" href="./cv_logo.png">
-    <link rel="icon" href="./cv_logo.png" type="image/png">
+    <link rel="apple-touch-icon" href="./cvbuilderlogo.jpg">
+    <link rel="icon" href="./cvbuilderlogo.jpg" type="image/jpeg">
     <link rel="stylesheet" href="./styles.css">
   </head>
   <body>
-    <header class="site-header">
+    <header>
       <div class="header-inner">
-                <a href="./index.html" class="brand-logo" aria-label="SpaniSA Home">
-          <img src="./cv_logo.png" alt="" class="brand-logo-img" />
+        <a href="./index.html" class="site-title" aria-label="SpaniSA Home">
+          <img src="./cvbuilderlogo.jpg" alt="" class="site-logo" width="32" height="32">
           <span>Spani<span class="brand-accent">SA</span></span>
         </a>
-        <nav class="nav-links" aria-label="Main Navigation">
-          <a href="./build-cv.html">Build My CV</a>
-          <a href="./privacy.html">Privacy</a>
-          <a href="./accessibility.html" aria-current="page">Accessibility</a>
+        <nav aria-label="Primary Navigation">
+          <ul role="list">
+            <li><a href="./build-cv.html">Build My CV</a></li>
+            <li><a href="./privacy.html">Privacy</a></li>
+            <li><a href="./accessibility.html" aria-current="page">Accessibility</a></li>
+          </ul>
         </nav>
       </div>
     </header>
@@ -37,29 +39,33 @@
         SpaniSA is designed so anyone in South Africa can build a clean, professional CV on any phone, tablet or computer—including with screen readers, keyboard navigation and low mobile data.
       </p>
 
-      <!-- Card 1: Accessibility Features Built Into SpaniSA -->
       <section class="step-card" aria-labelledby="built-in-heading">
         <h2 id="built-in-heading" class="card-title">Accessibility features built into SpaniSA</h2>
         <ul class="policy-list">
           <li>
-            <strong>Full keyboard &amp; button alternatives:</strong> Every action works without a mouse or drag gesture. In Step 4, you can reorder CV sections using dedicated <strong>Up (&#8593;)</strong> and <strong>Down (&#8595;)</strong> buttons as an alternative to drag-and-drop.
+            <strong>Full keyboard &amp; button alternatives:</strong> Every action works without a mouse or drag gesture. In Step 4, you can reorder CV sections using dedicated <strong>Up (&#8593;)</strong> and <strong>Down (&#8595;)</strong> buttons alongside drag-and-drop.
           </li>
           <li>
-            <strong>Clear labels and landmarks:</strong> All form inputs, radio cards, step navigation pills and dynamic alerts use semantic HTML, explicit <code>&lt;label&gt;</code> elements and ARIA attributes for screen readers.
+            <strong>One-tap skill &amp; subject toggles:</strong> Suggested Core Skills and Grade 12 (NSC) subjects use accessible buttons that toggle on or off with a single tap or keyboard press, reducing typing fatigue on small screens.
           </li>
           <li>
-            <strong>High contrast &amp; readable typography:</strong> Dark ink on warm cream and white surfaces meets WCAG AAA contrast standards, using clear system fonts that scale cleanly when you zoom in up to 200%.
+            <strong>South African language support:</strong> Includes all 12 official South African languages—including <strong>South African Sign Language (SASL)</strong>—plus custom language entry.
           </li>
           <li>
-            <strong>Large touch targets:</strong> Buttons, radio cards, step tabs and floating bottom actions are sized for comfortable one-handed tapping on mobile screens.
+            <strong>Clear labels, landmarks &amp; live announcements:</strong> All form inputs, dropdowns, radio cards, step navigation pills and backup status notifications use semantic HTML, explicit <code>&lt;label&gt;</code> elements and ARIA live regions for screen readers.
           </li>
           <li>
-            <strong>ATS-readable PDF output:</strong> Every CV template uses a single-column layout with real selectable text rather than images or multi-column tables, making your finished CV readable by both screen readers and job application software.
+            <strong>High contrast &amp; readable typography:</strong> Dark ink on warm cream and white surfaces meets WCAG AAA contrast standards and scales cleanly when zoomed up to 200%. In Step 4, choosing <strong>Classic ATS</strong> with <strong>SpaniSA Gold</strong> provides a pure white background for maximum print and screen contrast.
+          </li>
+          <li>
+            <strong>Large touch targets:</strong> Step pills, form inputs, subject/skill chips and the three-button bottom action bar are sized for comfortable one-handed tapping on mobile devices.
+          </li>
+          <li>
+            <strong>ATS &amp; screen-reader friendly PDF output:</strong> Your CV exports as real selectable text rather than flattened images, so both assistive technologies and employer Applicant Tracking Systems (ATS) can read every section cleanly.
           </li>
         </ul>
       </section>
 
-            <!-- Card 2: Known Limitations -->
       <section class="step-card" aria-labelledby="limitations-heading">
         <h2 id="limitations-heading" class="card-title">Known limitations</h2>
         <ul class="policy-list">
@@ -72,7 +78,6 @@
         </ul>
       </section>
 
-      <!-- Contact Section -->
       <section class="policy-contact" aria-labelledby="a11y-contact-heading">
         <h2 id="a11y-contact-heading" class="card-title">Report an accessibility barrier</h2>
         <p class="page-intro">
@@ -89,18 +94,14 @@
         <p class="footer-tagline">
           Free offline-ready CV builder for South African job seekers. No account. No database. No tracking scripts.
         </p>
-
         <nav class="footer-nav" aria-label="Footer Navigation">
           <ul role="list">
             <li><a href="./privacy.html">Privacy policy</a></li>
             <li><a href="./accessibility.html">Accessibility statement</a></li>
           </ul>
         </nav>
-
         <p class="footer-copyright">&copy; 2026 SpaniSA. All rights reserved.</p>
       </div>
     </footer>
   </body>
 </html>
-
-

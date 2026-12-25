@@ -4,99 +4,99 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#F6F2EA">
-    <meta name="description" content="Plain-language privacy policy for SpaniSA — how your CV stays privately on your device.">
+    <meta name="description" content="Plain-language privacy policy for SpaniSA — how your CV, backup files, and optional photo stay privately on your device.">
     <meta name="format-detection" content="telephone=no">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>Privacy Policy — SpaniSA</title>
     <link rel="manifest" href="./manifest.json">
-    <link rel="apple-touch-icon" href="./cv_logo.png">
-    <link rel="icon" href="./cv_logo.png" type="image/png">
+    <link rel="apple-touch-icon" href="./cvbuilderlogo.jpg">
+    <link rel="icon" href="./cvbuilderlogo.jpg" type="image/jpeg">
     <link rel="stylesheet" href="./styles.css">
   </head>
   <body>
-    <header class="site-header">
+    <header>
       <div class="header-inner">
-                <a href="./index.html" class="brand-logo" aria-label="SpaniSA Home">
-          <img src="./cv_logo.png" alt="" class="brand-logo-img" />
+        <a href="./index.html" class="site-title" aria-label="SpaniSA Home">
+          <img src="./cvbuilderlogo.jpg" alt="" class="site-logo" width="32" height="32">
           <span>Spani<span class="brand-accent">SA</span></span>
         </a>
-        <nav class="nav-links" aria-label="Main Navigation">
-          <a href="./build-cv.html">Build My CV</a>
-          <a href="./privacy.html" aria-current="page">Privacy</a>
-          <a href="./accessibility.html">Accessibility</a>
+        <nav aria-label="Primary Navigation">
+          <ul role="list">
+            <li><a href="./build-cv.html">Build My CV</a></li>
+            <li><a href="./privacy.html" aria-current="page">Privacy</a></li>
+            <li><a href="./accessibility.html">Accessibility</a></li>
+          </ul>
         </nav>
       </div>
     </header>
 
     <main class="page-container">
-      <div class="section-eyebrow">PLAIN-LANGUAGE POLICY</div>
+      <div class="section-eyebrow">PLAIN-LANGUAGE POLICY &bull; POPIA-ALIGNED</div>
       <h1 class="page-title">Privacy policy</h1>
       <p class="page-intro">
-        SpaniSA is built so that your CV stays privately on your device. This page explains what happens to your information when you use the CV builder, including the limits of what we can promise.
+        SpaniSA is built around privacy by design for South African job seekers. Your personal details, academic results, optional photo, and references stay privately on your device.
       </p>
 
-      <!-- Card 1: The Short Version -->
       <section class="step-card" aria-labelledby="short-version-heading">
         <h2 id="short-version-heading" class="card-title">The short version</h2>
         <ul class="policy-list">
           <li><strong>No accounts, no login and no registration.</strong></li>
-          <li><strong>No database or cloud storage.</strong> We never upload, store or see your CV on any server.</li>
+          <li><strong>No database or cloud storage.</strong> We never upload, store or view your CV on any server.</li>
           <li>
-            <strong>Saved privately on your device.</strong> Your draft is saved automatically in your browser's local storage (<code>localStorage</code>) on your phone or computer so you can work offline and finish later without losing your progress.
+            <strong>Saved privately on your device.</strong> Your draft is saved automatically in your browser's local storage (<code>localStorage</code>) under the key <code>spanisa_cv_draft</code> so you can work offline and edit later without losing progress.
           </li>
           <li>
-            <strong>One-tap deletion on shared devices.</strong> You can tap the <strong>Clear data</strong> button at the bottom of any step to permanently erase your saved draft from the browser.
+            <strong>Private offline backups (<code>.json</code>).</strong> When you tap <strong>Save backup</strong>, SpaniSA downloads a <code>spanisa-cv-backup.json</code> file directly to your device's Downloads folder. When you tap <strong>Load CV</strong>, your browser reads that file locally on your device—nothing is transmitted over the internet.
           </li>
           <li>
-            <strong>On-device PDF creation.</strong> Your CV preview and PDF are created directly on your device using your browser. Nothing is sent to an external PDF generator.
+            <strong>Optional profile photo stays local.</strong> If you choose an in-person or visual template that includes a photo, the image is processed inside your browser and stored only in your local draft on your device.
           </li>
           <li>
-            <strong>No AI processing or third-party sharing.</strong> Your personal details, work history, references and education never leave your browser.
+            <strong>One-tap deletion on shared devices.</strong> Tap <strong>Clear data</strong> in the bottom bar on any step to permanently erase your saved draft and photo from the browser.
           </li>
           <li>
-            <strong>No analytics, tracking scripts, advertising pixels or social media embeds.</strong>
+            <strong>On-device PDF creation.</strong> Your CV preview and PDF are generated directly by your device's browser. Nothing is sent to an external PDF server.
+          </li>
+          <li>
+            <strong>No AI scraping, tracking scripts, advertising pixels or third-party data sharing.</strong>
           </li>
         </ul>
       </section>
 
-            <!-- Card 2: How Your Draft Is Stored & Deleted -->
       <section class="step-card" aria-labelledby="storage-heading">
-        <h2 id="storage-heading" class="card-title">How your draft is stored and deleted</h2>
+        <h2 id="storage-heading" class="card-title">Shared computers &amp; browser storage</h2>
         <ul class="policy-list">
           <li>
-            <strong>Automatic local saving:</strong> As you type, SpaniSA saves a draft copy inside your browser's storage on this device under the key <code>spanisa_cv_draft</code>.
+            <strong>Public computers &amp; shared phones:</strong> If you use a library computer, internet café PC or borrowed phone, save a <code>.json</code> backup first if you want to keep your work, then tap <strong>Clear data</strong> as soon as you download your PDF so the next person cannot see your details.
           </li>
           <li>
-            <strong>Public computers &amp; shared phones:</strong> If you use a library computer, internet café PC or borrowed phone, tap <strong>Clear data</strong> in the bottom bar as soon as you finish downloading your PDF so the next person cannot see your details.
+            <strong>Private / Incognito browsing:</strong> If you open SpaniSA in a Private or Incognito tab, your browser automatically deletes your saved draft as soon as you close that window.
           </li>
           <li>
-            <strong>Private / Incognito browsing:</strong> If you open SpaniSA in a Private or Incognito tab, your browser will automatically erase your saved draft as soon as you close that window.
+            <strong>Your backup file security:</strong> Because <code>spanisa-cv-backup.json</code> contains your personal contact details and references, keep it in a private folder and delete it from public computers after copying it to your phone or flash drive.
           </li>
         </ul>
       </section>
 
-      <!-- Card 3: Cookies, Tracking and Offline Use -->
       <section class="step-card" aria-labelledby="cookies-heading">
-        <h2 id="cookies-heading" class="card-title">Cookies, tracking and offline use</h2>
+        <h2 id="cookies-heading" class="card-title">Cookies, offline caching and hosting</h2>
         <ul class="policy-list">
-          <li>SpaniSA's own code sets no cookies and never puts CV content in a cookie.</li>
-          <li>No analytics, advertising or social media scripts are included. All fonts and styles load locally without external font services.</li>
+          <li>SpaniSA sets no tracking cookies and never stores CV information in cookies.</li>
           <li>
-            <strong>Offline use:</strong> Once opened or installed on your device, SpaniSA works with weak or no mobile data. Because your draft is stored locally on your device, you can build, edit and export your CV completely offline.
+            <strong>Offline Service Worker:</strong> SpaniSA caches the app shell (HTML, CSS, JavaScript and icons) on your device so you can build, edit, back up and export your CV with weak or zero mobile data.
           </li>
           <li>
-            <strong>Hosting notice:</strong> When accessed over the web, our web host may keep standard technical access logs (such as IP address and time of page load) for security and reliability, separate from anything you type into your CV.
+            <strong>Hosting notice:</strong> When accessed online via GitHub Pages, GitHub's infrastructure may log standard technical connection metadata (such as IP address and request timestamp) for security and reliability, completely separate from anything you enter into your CV.
           </li>
         </ul>
       </section>
 
-      <!-- Contact Section -->
       <section class="policy-contact" aria-labelledby="contact-heading">
         <h2 id="contact-heading" class="card-title">Contact</h2>
         <p class="page-intro">
-          Questions about privacy:
+          Questions about privacy or POPIA compliance:
           <a href="mailto:SitholeT@tuks.co.za">SitholeT@tuks.co.za</a>
         </p>
       </section>
@@ -108,17 +108,14 @@
         <p class="footer-tagline">
           Free offline-ready CV builder for South African job seekers. No account. No database. No tracking scripts.
         </p>
-
         <nav class="footer-nav" aria-label="Footer Navigation">
           <ul role="list">
             <li><a href="./privacy.html">Privacy policy</a></li>
             <li><a href="./accessibility.html">Accessibility statement</a></li>
           </ul>
         </nav>
-
         <p class="footer-copyright">&copy; 2026 SpaniSA. All rights reserved.</p>
       </div>
     </footer>
   </body>
 </html>
-
