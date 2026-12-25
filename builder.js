@@ -2300,6 +2300,21 @@ document.addEventListener('change', (e) => {
 
   window.addEventListener('DOMContentLoaded', () => {
     refreshSkillPanel();
-    new MutationObserver(refreshSkillPanel).observe(document.body, { childList: true, subtree: true });
+    
   });
 })();
+
+
+// Safe event-driven refresh for Education & Industry Skills (zero MutationObserver loops)
+document.addEventListener('click', (e) => {
+  if (e.target && e.target.closest('#add-education-btn, #to-step-3, #to-step-3-floating, [data-step="3"]')) {
+    setTimeout(() => {
+      document.querySelectorAll('textarea').forEach((ta) => {
+        const lbl = ta.closest('.form-group')?.querySelector('label')?.textContent || '';
+        if ((/subjects or details/i.test(lbl) || ta.classList.contains('edu-details') || ta.classList.contains('edu-subjects')) && !ta.dataset.trMounted) {
+          ta.dispatchEvent(new Event('spanisa:mount-edu'));
+        }
+      });
+    }, 30);
+  }
+});
