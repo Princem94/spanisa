@@ -2591,3 +2591,53 @@ button.btn-primary {
     display: none !important;
   }
 }
+
+
+/* ==========================================================================
+   42. FILL RIGHT SIDEBAR SPACE UNDER CARD WITH cvbuilderhero.jpg (DESKTOP)
+   ========================================================================== */
+@media (min-width: 992px) {
+  .builder-shell,
+  .page-container.policy-desktop-grid {
+    align-items: stretch !important;
+  }
+
+  .desktop-hero-aside,
+  .builder-aside {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1.25rem !important;
+    position: sticky !important;
+    top: 1.75rem !important;
+    min-height: calc(100vh - 7rem) !important;
+    height: auto !important;
+  }
+
+  .aside-card-title {
+    margin: 0 0 0.4rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink-black, #141414);
+  }
+
+  .aside-hero-media {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    min-height: 340px !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    border: 1.5px solid var(--ink-black, #141414) !important;
+    box-shadow: 0 6px 20px rgba(20, 20, 20, 0.06) !important;
+  }
+
+  .aside-hero-media img,
+  .aside-hero-img {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 340px !important;
+    object-fit: cover !important;
+    object-position: center top !important;
+    display: block !important;
+    border-radius: 0 !important;
+  }
+}
