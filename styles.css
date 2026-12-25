@@ -2377,3 +2377,159 @@ button.btn-primary {
     font-size: 1.75rem !important;
   }
 }
+
+/* ==========================================================================
+   40. UNIFIED TABLET & DESKTOP RESPONSIVE POLISH (ALL PAGES & STAGES)
+   ========================================================================== */
+
+/* 1. Consistent Header & Footer Width Across All 4 Pages */
+.header-inner,
+.footer-inner {
+  max-width: 1160px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+@media (min-width: 768px) {
+  .header-inner {
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding: 1.1rem 2rem !important;
+  }
+
+  /* Tablet centering for builder & policy pages */
+  .builder-shell {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 1.25rem 2rem 5rem;
+  }
+
+  .step-card,
+  .tips-banner,
+  .warning-banner,
+  .step-3-footer-actions {
+    max-width: 100% !important;
+  }
+
+  /* 2-column Personal Details & Template Cards on Tablet/Desktop */
+  #step-3 .step-card:first-of-type .form-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem 1.25rem;
+  }
+
+  #step-4 .radio-card-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  .palette-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+
+  /* Crisp A4 paper proportions on Tablet & Desktop */
+  #cv-paper {
+    padding: 2.5rem 2.25rem !important;
+  }
+
+  /* Policy Pages (Privacy & Accessibility) */
+  .page-container {
+    max-width: 820px !important;
+    padding: 2.75rem 2rem 4.5rem !important;
+  }
+
+  .page-container .step-card,
+  .page-container .policy-contact,
+  .page-container .section-eyebrow,
+  .page-container .page-title,
+  .page-container .page-intro {
+    max-width: 100% !important;
+  }
+
+  /* Centered Floating Action Bar on Tablet (768px - 991px) */
+  #step-1-floating-bar,
+  #step-2-floating-bar,
+  #step-3-floating-bar,
+  #step-4-floating-bar,
+  .floating-action-bar {
+    max-width: 696px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: calc(100% - 4rem);
+    border: 1.5px solid var(--ink-black);
+    border-bottom: none;
+    border-radius: 14px 14px 0 0;
+  }
+
+  .floating-action-bar.is-at-footer {
+    transform: translate(-50%, 110%) !important;
+  }
+}
+
+/* 2. Full Desktop Two-Column Split (992px+) */
+@media (min-width: 992px) {
+  .builder-shell {
+    max-width: 1160px !important;
+    padding: 1.75rem 2rem 5rem !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 660px) minmax(300px, 1fr) !important;
+    gap: 2.75rem !important;
+    align-items: start !important;
+  }
+
+  .builder-aside {
+    display: block !important;
+    position: sticky !important;
+    top: 1.75rem !important;
+  }
+
+  /* Align Floating Action Bar flush with the 660px left builder column */
+  #step-1-floating-bar,
+  #step-2-floating-bar,
+  #step-3-floating-bar,
+  #step-4-floating-bar,
+  .floating-action-bar {
+    max-width: 660px !important;
+    width: 660px !important;
+    left: max(2rem, calc((100vw - 1160px) / 2 + 2rem)) !important;
+    transform: none !important;
+  }
+
+  .floating-action-bar.is-at-footer {
+    transform: translateY(110%) !important;
+  }
+
+  /* Landing Page Hero & Feature Grid Breathing Room */
+  main:not(.builder-shell):not(.page-container) {
+    max-width: 1160px !important;
+    padding: 0 2rem !important;
+  }
+}
+
+/* 3. Wide Desktop Screens (1280px+) */
+@media (min-width: 1280px) {
+  .builder-shell {
+    grid-template-columns: minmax(0, 700px) minmax(340px, 1fr) !important;
+    gap: 3.25rem !important;
+  }
+
+  #step-1-floating-bar,
+  #step-2-floating-bar,
+  #step-3-floating-bar,
+  #step-4-floating-bar,
+  .floating-action-bar {
+    max-width: 700px !important;
+    width: 700px !important;
+  }
+}
+
+/* Keep @media print completely unaffected by screen-only overrides */
+@media print {
+  .floating-action-bar,
+  .builder-aside {
+    display: none !important;
+  }
+}
