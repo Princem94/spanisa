@@ -2334,3 +2334,46 @@ button.btn-primary {
     padding-bottom: 0 !important;
   }
 }
+
+/* 39. FIX BANNER HEADER OVERFLOW ON MOBILE & RESTORE IN PDF PRINT */
+#cv-paper .cv-header,
+#cv-paper .cv-banner-header {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+#cv-paper .cv-header > div,
+#cv-paper .cv-banner-header > div {
+  min-width: 0 !important;
+  flex: 1 1 0% !important;
+}
+
+#cv-paper .cv-name {
+  font-size: clamp(1.3rem, 5.2vw, 1.85rem) !important;
+  line-height: 1.15 !important;
+  overflow-wrap: break-word !important;
+  word-break: break-word !important;
+}
+
+#cv-paper .cv-contact {
+  overflow-wrap: break-word !important;
+  word-break: break-word !important;
+}
+
+@media print {
+  #cv-paper header,
+  #cv-paper .cv-header,
+  #cv-paper .cv-banner-header {
+    display: flex !important;
+    visibility: visible !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  #cv-paper .cv-name {
+    font-size: 1.75rem !important;
+  }
+}
