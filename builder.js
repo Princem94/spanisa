@@ -2318,3 +2318,18 @@ document.addEventListener('click', (e) => {
     }, 30);
   }
 });
+
+
+// Link Step 4 floating bar buttons directly to their in-page partner buttons
+document.addEventListener('click', (e) => {
+  if (e.target && e.target.closest('[data-save-cv-backup]')) {
+    const partnerSave = document.getElementById('export-cv-backup-btn');
+    if (partnerSave) partnerSave.click();
+  }
+  if (e.target && e.target.closest('#download-pdf-floating, #download-pdf-floating-btn')) {
+    const partnerPdf = document.getElementById('download-pdf-btn');
+    if (partnerPdf && e.target.closest('#download-pdf-floating, #download-pdf-floating-btn') !== partnerPdf) {
+      partnerPdf.click();
+    }
+  }
+});

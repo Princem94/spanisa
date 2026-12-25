@@ -2260,3 +2260,60 @@ button.btn-primary {
   background: #1C1917;
   color: #FAF7F0;
 }
+
+
+/* 38. CLEAN PDF PAGINATION (NO MID-ENTRY CUTS, NO BLANK LAST PAGE) */
+@media print {
+  html, body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+  }
+
+  header, footer, .step-nav, .floating-action-bar, .builder-aside,
+  #step-1, #step-2, #step-3,
+  #step-4 > *:not(.cv-preview-wrapper) {
+    display: none !important;
+  }
+
+  .builder-shell, .builder-main-col, #step-4, .cv-preview-wrapper {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  #cv-paper {
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+
+  .cv-section-title, h1, h2, h3 {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .cv-entry, .cv-section {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .cv-section:last-child, .cv-entry:last-child {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+}
