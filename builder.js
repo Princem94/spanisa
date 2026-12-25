@@ -2143,60 +2143,54 @@ document.addEventListener('change', (e) => {
 (function initIndustryDropdown() {
   function mountIndustrySelect() {
     if (document.getElementById('industry-select-dropdown')) return;
-    const step1 = document.getElementById('step-1') || document.body;
-    const radios = Array.from(step1.querySelectorAll('input[type="radio"]')).filter(
-      (r) => r.name !== 'cvTemplate' && r.name !== 'cvPalette'
-    );
-    if (radios.length < 3) return;
-    const groupWrap = radios[0].closest('.radio-card-group, [role="radiogroup"], .options-grid') || radios[0].closest('label')?.parentElement;
-    if (!groupWrap) return;
+    const listWrap = document.querySelector('#step-1 .industry-list');
+    const radios = Array.from(document.querySelectorAll('#step-1 input[name="industry"]'));
+    if (!listWrap || !radios.length) return;
 
-    const customInput = step1.querySelector('input[type="text"]');
+    const customInput = document.getElementById('custom-industry');
+    const customGroup = document.querySelector('.custom-industry-group');
     const sel = document.createElement('select');
-    sel.className = 'field-input';
+    sel.className = 'select-input';
     sel.id = 'industry-select-dropdown';
-    sel.setAttribute('aria-label', 'Select your industry');
-    sel.innerHTML = `<option value="">Choose an industry (optional)...</option>` +
+    sel.setAttribute('aria-label', 'Suggested industries');
+    sel.innerHTML = '<option value="">Choose an industry (optional)...</option>' +
       radios.map((r) => {
-        const lbl = r.closest('label');
-        const title = lbl?.querySelector('.radio-card-title')?.textContent.trim() || lbl?.textContent.trim().split('\n')[0] || r.value;
+        const title = r.closest('label')?.querySelector('.option-title')?.textContent.trim() || r.value;
         return `<option value="${r.value}" ${r.checked ? 'selected' : ''}>${title}</option>`;
       }).join('') +
-      `<option value="__other__">Other industry (type your own)</option>`;
+      '<option value="__other__">Other industry (type your own)</option>';
 
     if (customInput && customInput.value.trim() && !radios.some((r) => r.checked)) {
       sel.value = '__other__';
+    } else if (customGroup && !radios.some((r) => r.checked)) {
+      customGroup.style.display = 'none';
     }
 
     sel.addEventListener('change', () => {
       if (sel.value === '__other__') {
         radios.forEach((r) => { r.checked = false; });
-        if (customInput) {
-          const wrap = customInput.closest('.form-group') || customInput;
-          wrap.style.display = '';
-          customInput.focus();
-        }
+        if (customGroup) customGroup.style.display = '';
+        if (customInput) customInput.focus();
       } else {
+        if (customGroup) customGroup.style.display = 'none';
+        if (customInput) {
+          customInput.value = '';
+          customInput.dispatchEvent(new Event('input', { bubbles: true }));
+        }
         const match = radios.find((r) => r.value === sel.value);
         if (match) {
           match.checked = true;
           match.dispatchEvent(new Event('change', { bubbles: true }));
         }
-        if (customInput && sel.value) {
-          customInput.value = '';
-          customInput.dispatchEvent(new Event('input', { bubbles: true }));
-        }
       }
     });
 
-    groupWrap.style.display = 'none';
-    groupWrap.parentNode.insertBefore(sel, groupWrap);
+    listWrap.style.display = 'none';
+    listWrap.parentNode.insertBefore(sel, listWrap);
   }
 
-  window.addEventListener('DOMContentLoaded', () => {
-    mountIndustrySelect();
-    new MutationObserver(mountIndustrySelect).observe(document.body, { childList: true, subtree: true });
-  });
+  window.addEventListener('DOMContentLoaded', mountIndustrySelect);
+  if (document.readyState !== 'loading') mountIndustrySelect();
 })();
 
 // ============================================================================
