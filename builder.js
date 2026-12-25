@@ -2481,3 +2481,83 @@ document.addEventListener('click', (e) => {
   window.addEventListener('DOMContentLoaded', () => setTimeout(renderUniversalEduRows, 100));
   setTimeout(renderUniversalEduRows, 150);
 })();
+
+
+// Direct renderer for manually typed Education subjects/modules (preserves textarea newlines!)
+(function fixManuallyTypedEducationSubjects() {
+  function splitSubjectsPreservingNewlines(rawText) {
+    if (!rawText) return [];
+    // 1. If typed on separate lines (Enter key), split strictly by newline
+    if (/\r?\n/.test(rawText.trim())) {
+      return rawText.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    }
+    // 2. If separated by commas or semicolons
+    if (/[;,]/.test(rawText)) {
+      return rawText.split(/\s*[;,]\s*/).map((s) => s.trim()).filter(Boolean);
+    }
+    // 3. Fallback for space-separated subjects typed on one line
+    const chunks = rawText.trim().split(/\s+(?=[A-Z][a-z]+(?:\s+(?:and|for|of|in|studies|Studies|HL|FAL|SAL)\b)?)/);
+    return chunks.length > 1 ? chunks.map((s) => s.trim()).filter(Boolean) : [rawText.trim()];
+  }
+
+  function parseSubjectAndOptionalMark(line) {
+    const m = line.match(/^(.+?)(?:\s*[-–:|()]\s*|\s+)(\d{1,3}%|[A-F][+-]?|Distinction)\)?$/i);
+    if (m) return { name: m[1].trim(), mark: m[2].trim() };
+    return { name: line.trim(), mark: '' };
+  }
+
+  function convertManualEducationBlocks() {
+    const paper = document.getElementById('cv-paper');
+    if (!paper) return;
+
+    paper.querySelectorAll('.cv-section').forEach((sec) => {
+      const heading = sec.querySelector('.cv-section-title');
+      if (!heading || !/education/i.test(heading.textContent || '')) return;
+
+      sec.querySelectorAll('.cv-entry').forEach((entry) => {
+        if (entry.querySelector('table')) return; // Already rendered as Matric-style table
+
+        // Find the 3rd child or any <p>/<div> after .cv-entry-head and institution (.cv-entry-sub)
+        const children = Array.from(entry.children);
+        const detailEls = children.filter((el, idx) => idx >= 2 && !el.classList.contains('cv-entry-head'));
+        if (!detailEls.length) return;
+
+        detailEls.forEach((el) => {
+          // Use textContent (NOT innerText) so textarea \n newlines are preserved!
+          const raw = (el.textContent || '').trim();
+          if (!raw) return;
+
+          const items = splitSubjectsPreservingNewlines(raw)
+            .map(parseSubjectAndOptionalMark)
+            .filter((x) => x.name);
+
+          if (!items.length) return;
+
+          const tbody = items.map((item) => `
+            <tr class="cv-nsc-row">
+              <td class="cv-nsc-subj" style="font-weight:700; padding:0.32rem 0.25rem; border-bottom:1px solid rgba(20,20,20,0.08);">${item.name.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</td>
+              <td class="cv-nsc-mark" style="font-weight:700; text-align:right; padding:0.32rem 0.25rem; border-bottom:1px solid rgba(20,20,20,0.08);">${item.mark ? item.mark.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') : ''}</td>
+            </tr>
+          `).join('');
+
+          const table = document.createElement('table');
+          table.className = 'cv-nsc-table cv-subjects-table';
+          table.style.cssText = 'width:100%; border-collapse:collapse; margin-top:0.4rem;';
+          table.innerHTML = `<tbody>${tbody}</tbody>`;
+          el.replaceWith(table);
+        });
+      });
+    });
+  }
+
+  const paper = document.getElementById('cv-paper');
+  if (paper) {
+    let t = null;
+    new MutationObserver(() => {
+      clearTimeout(t);
+      t = setTimeout(convertManualEducationBlocks, 20);
+    }).observe(paper, { childList: true, subtree: true });
+  }
+  window.addEventListener('DOMContentLoaded', () => setTimeout(convertManualEducationBlocks, 80));
+  setTimeout(convertManualEducationBlocks, 120);
+})();
