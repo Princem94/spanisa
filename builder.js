@@ -1099,6 +1099,33 @@ document.addEventListener('DOMContentLoaded', () => {
     ]
   });
 
+  const syncVolunteeringToStorage = setupOptionalRepeatableSection({
+    listId: 'volunteering-list',
+    addBtnId: 'add-volunteering-btn',
+    itemClass: 'volunteering-item',
+    itemTitlePrefix: 'Volunteering',
+    storageKey: 'volunteering',
+    fields: [
+      { name: 'role', label: 'Role', tag: '(required)', hint: 'For example: Youth Mentor, Soup Kitchen Volunteer.', type: 'input', attrs: { type: 'text', required: '' } },
+      { name: 'organisation', label: 'Organisation or community', tag: '(optional)', hint: '', type: 'input', attrs: { type: 'text' } },
+      { name: 'dates', label: 'Dates', tag: '(optional)', hint: 'For example: Jan 2024 – Nov 2024', type: 'input', attrs: { type: 'text' } },
+      { name: 'details', label: 'What you did', tag: '(optional)', hint: 'One point per line.', type: 'textarea', attrs: { rows: '3' } }
+    ]
+  });
+
+  const syncAwardsToStorage = setupOptionalRepeatableSection({
+    listId: 'awards-list',
+    addBtnId: 'add-award-btn',
+    itemClass: 'award-item',
+    itemTitlePrefix: 'Award',
+    storageKey: 'awards',
+    fields: [
+      { name: 'title', label: 'Award or honour', tag: '(required)', hint: 'For example: Golden Key International Honour Society, Top Matric Learner.', type: 'input', attrs: { type: 'text', required: '' } },
+      { name: 'issuer', label: 'Institution or organisation', tag: '(optional)', hint: 'For example: University of Pretoria', type: 'input', attrs: { type: 'text' } },
+      { name: 'year', label: 'Year', tag: '(optional)', hint: 'For example: 2024', type: 'input', attrs: { type: 'text', inputmode: 'numeric', maxlength: '4' } }
+    ]
+  });
+
   const syncCertificatesToStorage = setupOptionalRepeatableSection({
     listId: 'certificates-list',
     addBtnId: 'add-certificate-btn',
@@ -1333,6 +1360,8 @@ document.addEventListener('DOMContentLoaded', () => {
       syncLeadershipToStorage();
       syncProjectsToStorage();
       syncCertificatesToStorage();
+      syncVolunteeringToStorage();
+      syncAwardsToStorage();
       syncReferencesToStorage();
       goToStep(2);
     });
@@ -1346,6 +1375,8 @@ document.addEventListener('DOMContentLoaded', () => {
       syncLeadershipToStorage();
       syncProjectsToStorage();
       syncCertificatesToStorage();
+      syncVolunteeringToStorage();
+      syncAwardsToStorage();
       syncReferencesToStorage();
       if (!validateStep3()) return;
       goToStep(4);
@@ -1363,6 +1394,8 @@ document.addEventListener('DOMContentLoaded', () => {
     leadership: 'Leadership & Activities',
     projects: 'Projects & Volunteering',
     certifications: 'Certificates & Licences',
+    volunteering: 'Volunteering & Community Work',
+    awards: 'Honours & Awards',
     languages: 'Languages',
     references: 'References'
   };
@@ -1375,6 +1408,8 @@ document.addEventListener('DOMContentLoaded', () => {
     'leadership',
     'projects',
     'certifications',
+    'volunteering',
+    'awards',
     'languages',
     'references'
   ];
@@ -1448,6 +1483,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }))
       .filter((item) => item.name || item.desc);
 
+    const volunteering = (Array.isArray(d.volunteering) ? d.volunteering : []).map((item) => ({ role: (item.role || '').trim(), org: (item.organisation || '').trim(), dates: (item.dates || '').trim(), bullets: (item.details || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean) })).filter((i) => i.role || i.org);
+    const awards = (Array.isArray(d.awards) ? d.awards : []).map((item) => ({ title: (item.title || '').trim(), issuer: (item.issuer || '').trim(), year: (item.year || '').trim() })).filter((i) => i.title);
     const certifications = (Array.isArray(d.certificates) ? d.certificates : [])
       .map((item) => ({
         name: (item.name || '').trim(),
@@ -1487,6 +1524,8 @@ document.addEventListener('DOMContentLoaded', () => {
       leadership,
       projects,
       certifications,
+      volunteering,
+      awards,
       languages,
       refMode,
       references
@@ -1500,6 +1539,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (key === 'leadership') return data.leadership.length > 0;
       if (key === 'projects') return data.projects.length > 0;
       if (key === 'certifications') return data.certifications.length > 0;
+      if (key === 'volunteering') return data.volunteering.length > 0;
+      if (key === 'awards') return data.awards.length > 0;
       if (key === 'languages') return data.languages.length > 0;
       return false;
     });
@@ -1546,6 +1587,10 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="cv-entry-head"><span>${escapeHtml(p.name)}</span><span class="cv-entry-date">${escapeHtml(p.role)}</span></div>
             ${p.desc ? `<p class="cv-text" style="margin-top:0.2rem;">${escapeHtml(p.desc)}</p>` : ''}
           </div>`).join('')}</section>`;
+      case 'volunteering':
+        return `<section class="cv-section"><h2 class="cv-section-title">Volunteering &amp; Community Work</h2>${data.volunteering.map((v) => `<div class="cv-entry"><div class="cv-entry-head"><span>${escapeHtml(v.role)}</span><span class="cv-entry-date">${escapeHtml(v.dates)}</span></div>${v.org ? `<div class="cv-entry-sub">${escapeHtml(v.org)}</div>` : ''}${v.bullets.length ? `<ul class="cv-bullets">${v.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>` : ''}</div>`).join('')}</section>`;
+      case 'awards':
+        return `<section class="cv-section"><h2 class="cv-section-title">Honours &amp; Awards</h2>${data.awards.map((a) => `<div class="cv-entry"><div class="cv-entry-head"><span>${escapeHtml(a.title)}</span><span class="cv-entry-date">${escapeHtml(a.year)}</span></div>${a.issuer ? `<div class="cv-entry-sub">${escapeHtml(a.issuer)}</div>` : ''}</div>`).join('')}</section>`;
       case 'certifications':
         return `<section class="cv-section"><h2 class="cv-section-title">Certificates &amp; Licences</h2>${data.certifications.map((c) => `
           <div class="cv-entry">
@@ -1588,7 +1633,9 @@ document.addEventListener('DOMContentLoaded', () => {
     paper.setAttribute('data-palette', selectedPal);
     const photoTag = data.profilePhoto ? `<img src="${data.profilePhoto}" alt="Profile photo" class="cv-profile-photo">` : '';
     if (selectedTpl === 'executive') {
-      const sideKeys = new Set(['skills', 'languages', 'certifications', 'references']);
+      const sideKeys = new Set(['skills', 'languages', 'certifications',
+    'volunteering',
+    'awards', 'references']);
       const sidebarHtml = activeKeys.filter((k) => sideKeys.has(k)).map((k) => renderSectionHtml(k, data)).join('');
       const mainHtml = activeKeys.filter((k) => !sideKeys.has(k)).map((k) => renderSectionHtml(k, data)).join('');
       paper.innerHTML = `<div class="cv-exec-layout"><aside class="cv-exec-sidebar">${photoTag}<h1 class="cv-name">${nameHtml}</h1><div class="cv-exec-contact">${data.contactParts.map((c) => `<div>${escapeHtml(c)}</div>`).join('')}</div>${sidebarHtml}</aside><div class="cv-exec-main">${mainHtml}</div></div>`;
@@ -1785,6 +1832,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (typeof syncLeadershipToStorage === 'function') syncLeadershipToStorage();
       if (typeof syncProjectsToStorage === 'function') syncProjectsToStorage();
       if (typeof syncCertificatesToStorage === 'function') syncCertificatesToStorage();
+      syncVolunteeringToStorage();
+      syncAwardsToStorage();
       if (typeof syncReferencesToStorage === 'function') syncReferencesToStorage();
 
       const step3 = document.getElementById('step-3');
