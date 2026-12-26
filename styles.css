@@ -2885,3 +2885,74 @@ button.btn-primary {
   orphans: 3;
   widows: 3;
 }
+
+/* ==========================================================================
+   PRO SIDEBAR WARM CREAM SIDEBAR + HIGH-CONTRAST PRINT FIX (v60)
+   ========================================================================== */
+.sp-grid-sidebar .sp-side {
+  background: color-mix(in srgb, var(--sp-pri) 15%, #FAF7F0) !important;
+  color: #1C1917 !important;
+  border-right: 2px solid color-mix(in srgb, var(--sp-pri) 28%, #D4A843) !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+.sp-grid-sidebar .sp-round-pic {
+  border: 3px solid var(--sp-pri) !important;
+  background: var(--sp-pri) !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+.sp-grid-sidebar .cv-name {
+  color: var(--sp-pri) !important;
+}
+
+.sp-grid-sidebar .sp-role {
+  color: #57534E !important;
+}
+
+.sp-grid-sidebar .sp-contacts {
+  color: #1C1917 !important;
+  border-block: 1px solid color-mix(in srgb, var(--sp-pri) 25%, transparent) !important;
+}
+
+.sp-grid-sidebar .sp-side .cv-section-title {
+  color: var(--sp-pri) !important;
+  border-bottom: 1.5px solid var(--sp-pri) !important;
+}
+
+.sp-grid-sidebar .sp-side p,
+.sp-grid-sidebar .sp-side li,
+.sp-grid-sidebar .sp-side span,
+.sp-grid-sidebar .sp-side .cv-entry-head,
+.sp-grid-sidebar .sp-side .cv-entry-sub,
+.sp-grid-sidebar .sp-side .cv-entry-date {
+  color: #1C1917 !important;
+}
+
+.sp-grid-sidebar .sp-bar-bg {
+  background: color-mix(in srgb, var(--sp-pri) 18%, #E7E5E4) !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+.sp-grid-sidebar .sp-bar-fill {
+  background: var(--sp-pri) !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+@media print {
+  .sp-grid-sidebar .sp-side,
+  .sp-grid-sidebar .sp-main,
+  .sp-split-cols .sp-side,
+  .sp-split-cols .sp-main,
+  .sp-banner,
+  .sp-round-pic,
+  .sp-bar-bg,
+  .sp-bar-fill {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

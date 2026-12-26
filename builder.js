@@ -2559,10 +2559,27 @@ document.addEventListener('click', (e) => {
     const name = (paper.querySelector('.cv-name, h1')?.textContent || 'Your Name').trim();
     const contactTxt = paper.querySelector('.cv-contact, .cv-header-contact')?.textContent || '';
     const contacts = contactTxt.split(/[•|·]/).map((s) => s.trim()).filter(Boolean);
-    let draft = {};
-    try { draft = JSON.parse(localStorage.getItem('spanisa_cv_draft_v1') || localStorage.getItem('spanisaCvDraft') || '{}'); } catch (e) {}
-    const pic = draft.photoDataUrl || draft.profilePhoto || '';
-    const role = draft.targetRole || draft.industry || '';
+    // 1. Grab uploaded photo directly from existing rendered paper/preview DOM first
+    const domImg = paper.querySelector('img[src^="data:image"], img[src^="blob:"], img[src^="http"]') ||
+                   document.querySelector('#photo-preview img[src^="data:image"], .photo-preview img[src^="data:image"]');
+    let pic = domImg ? domImg.getAttribute('src') : '';
+    let role = '';
+    // 2. Fallback: scan all localStorage keys for saved draft photo & role
+    for (let i = 0; i < localStorage.length; i++) {
+      try {
+        const val = localStorage.getItem(localStorage.key(i)) || '';
+        if (!val.startsWith('{')) continue;
+        const d = JSON.parse(val);
+        if (!pic) {
+          pic = d.photoDataUrl || d.profilePhoto || d.photo || d.avatar || d.image || '';
+          if (!pic) {
+            const found = Object.values(d).find((v) => typeof v === 'string' && v.startsWith('data:image'));
+            if (found) pic = found;
+          }
+        }
+        if (!role) role = d.targetRole || d.jobTitle || d.industry || '';
+      } catch (e) {}
+    }
 
     const av = document.createElement('div');
     av.className = 'sp-round-pic';
