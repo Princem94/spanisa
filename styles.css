@@ -2989,3 +2989,24 @@ button.btn-primary {
   word-break: keep-all !important;
   overflow-wrap: break-word !important;
 }
+
+
+/* Hide Step 1 industry/role subtitle & fit long first names on 1 line in mobile preview (v64) */
+.sp-role {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  .sp-grid-sidebar {
+    grid-template-columns: 40% 60% !important;
+  }
+  .sp-grid-sidebar .sp-side {
+    padding: 1.1rem 0.65rem !important;
+  }
+  .sp-grid-sidebar .cv-name {
+    font-size: 0.92rem !important;
+    line-height: 1.2 !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+  }
+}

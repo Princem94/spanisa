@@ -2563,7 +2563,7 @@ document.addEventListener('click', (e) => {
     const domImg = paper.querySelector('img[src^="data:image"], img[src^="blob:"], img[src^="http"]') ||
                    document.querySelector('#photo-preview img[src^="data:image"], .photo-preview img[src^="data:image"]');
     let pic = domImg ? domImg.getAttribute('src') : '';
-    let role = '';
+    const role = '';
     // 2. Fallback: scan all localStorage keys for saved draft photo & role
     for (let i = 0; i < localStorage.length; i++) {
       try {
@@ -2601,7 +2601,7 @@ document.addEventListener('click', (e) => {
       const aside = document.createElement('aside');
       aside.className = 'sp-side';
       aside.appendChild(av);
-      aside.innerHTML += `<div class="sp-id"><h1 class="cv-name">${name}</h1>${role ? `<p class="sp-role">${role}</p>` : ''}</div>` +
+      aside.innerHTML += `<div class="sp-id"><h1 class="cv-name">${name}</h1></div>` +
         (contacts.length ? `<div class="sp-contacts">${contacts.map((c) => `<span>${c}</span>`).join('')}</div>` : '');
       sideSecs.forEach((s) => aside.appendChild(s));
       const main = document.createElement('div');
@@ -2613,7 +2613,7 @@ document.addEventListener('click', (e) => {
       const head = document.createElement('header');
       head.className = 'sp-banner';
       head.appendChild(av);
-      head.innerHTML += `<div class="sp-banner-info"><h1 class="cv-name">${name}</h1>${role ? `<p class="sp-role">${role}</p>` : ''}` +
+      head.innerHTML += `<div class="sp-banner-info"><h1 class="cv-name">${name}</h1>` +
         (contacts.length ? `<div class="sp-banner-contacts">${contacts.map((c) => `<span>${c}</span>`).join('')}</div>` : '') + `</div>`;
       const cols = document.createElement('div');
       cols.className = 'sp-split-cols';
