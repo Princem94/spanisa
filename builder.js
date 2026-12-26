@@ -2743,12 +2743,7 @@ document.addEventListener('click', (e) => {
         switchWizardStep(cfg.targetStep);
       });
 
-      const rightBox = bar.querySelector('.floating-bar-right');
-      if (rightBox) {
-        bar.insertBefore(backBtn, rightBox);
-      } else {
-        bar.appendChild(backBtn);
-      }
+      bar.insertBefore(backBtn, bar.firstChild);
     });
 
     const editBtn = document.getElementById('edit-details-btn');

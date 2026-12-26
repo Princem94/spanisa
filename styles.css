@@ -3085,3 +3085,39 @@ button.btn-primary {
   box-shadow: none !important;
   font-weight: 800 !important;
 }
+
+
+/* ==========================================================================
+   49. FAR-LEFT "← Back" + EQUAL 3-BUTTON SIZING MATCHING STEP 4 FLOATER (v73)
+   ========================================================================== */
+#step-2-floating-bar,
+#step-3-floating-bar {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  gap: 0.5rem !important;
+}
+
+#step-2-floating-bar .floating-bar-right,
+#step-3-floating-bar .floating-bar-right {
+  display: contents !important;
+}
+
+#step-2-floating-bar .sp-floater-back-btn,
+#step-3-floating-bar .sp-floater-back-btn,
+#step-2-floating-bar .btn-clear-draft,
+#step-3-floating-bar .btn-clear-draft,
+#step-2-floating-bar .btn-primary,
+#step-3-floating-bar .btn-primary {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 44px !important;
+  padding: 0 0.5rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+  border-radius: 10px !important;
+  margin: 0 !important;
+}
