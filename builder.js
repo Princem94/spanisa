@@ -2577,7 +2577,7 @@ document.addEventListener('click', (e) => {
             if (found) pic = found;
           }
         }
-        if (!role) role = d.targetRole || d.jobTitle || d.industry || '';
+        if (!role) role = d.targetRole || d.jobTitle || '';
       } catch (e) {}
     }
 
