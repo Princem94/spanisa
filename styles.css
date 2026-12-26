@@ -307,10 +307,17 @@ main {
 }
 
 .footer-brand {
+  display: inline-block;
   font-size: 1.25rem;
   font-weight: 800;
   color: var(--ink-black);
+  text-decoration: none;
   margin: 0 0 0.5rem 0;
+}
+
+.footer-brand:hover,
+.footer-brand:focus-visible {
+  opacity: 0.85;
 }
 
 .footer-brand .brand-accent {
