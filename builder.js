@@ -2711,16 +2711,14 @@ document.addEventListener('click', (e) => {
 
 
 // ============================================================================
-// STEP 2 & 3 FLOATING BACK BUTTON, STEP HISTORY LINKING & GOLD EDIT BUTTON (v70)
+// STEP 2 & 3 FLOATING BACK BUTTON, STEP LINKING & GOLD EDIT BUTTON (v71 - SAFE)
 // ============================================================================
-(function initSpaniSaStepNavAndGoldEdit() {
+(function initSpaniSaStepNavSafe() {
   function getCurrentStepNum() {
-    // Check active step pill / tab button first
     const activeTab = document.querySelector('[data-step].active, [data-step][aria-selected="true"], .step-pill.active, .wizard-tab.active');
     if (activeTab && activeTab.dataset.step) {
       return parseInt(activeTab.dataset.step, 10);
     }
-    // Fallback: inspect visible step panel
     for (let s = 1; s <= 4; s++) {
       const panel = document.getElementById('step-' + s) || document.querySelector('[data-step-panel="' + s + '"]');
       if (panel && !panel.hidden && panel.style.display !== 'none' && panel.offsetParent !== null) {
@@ -2736,24 +2734,17 @@ document.addEventListener('click', (e) => {
       tab.click();
       return;
     }
-    if (typeof showStep === 'function') {
-      showStep(targetStep);
-    } else if (typeof setActiveStep === 'function') {
-      setActiveStep(targetStep);
-    }
+    if (typeof showStep === 'function') showStep(targetStep);
   }
 
-  function styleEditMyDetailsButton() {
+  function updateNavAndGoldButton() {
     document.querySelectorAll('button, a').forEach(function(el) {
       if ((el.textContent || '').trim().toLowerCase() === 'edit my details') {
         el.classList.add('sp-gold-edit-btn');
       }
     });
-  }
 
-  function syncFloatingBackButton() {
     const step = getCurrentStepNum();
-    // Locate the sticky bottom action bar containing Clear data / Next / Preview
     const clearBtn = Array.from(document.querySelectorAll('button')).find(function(b) {
       return (b.textContent || '').includes('Clear data');
     });
@@ -2768,7 +2759,8 @@ document.addEventListener('click', (e) => {
         backBtn.id = 'sp-floater-back';
         backBtn.className = 'sp-floater-back-btn';
         backBtn.textContent = '← Back';
-        backBtn.addEventListener('click', function() {
+        backBtn.addEventListener('click', function(ev) {
+          ev.stopPropagation();
           const cur = getCurrentStepNum();
           if (cur > 1) {
             goToStep(cur - 1);
@@ -2777,44 +2769,21 @@ document.addEventListener('click', (e) => {
         });
         bar.insertBefore(backBtn, bar.firstChild);
       }
-      backBtn.style.display = 'inline-flex';
-      backBtn.style.alignItems = 'center';
-      backBtn.style.justifyContent = 'center';
-    } else if (backBtn) {
+      if (backBtn.style.display !== 'inline-flex') {
+        backBtn.style.display = 'inline-flex';
+        backBtn.style.alignItems = 'center';
+        backBtn.style.justifyContent = 'center';
+      }
+    } else if (backBtn && backBtn.style.display !== 'none') {
       backBtn.style.display = 'none';
     }
-
-    // Keep URL hash synced so phone hardware/browser Back button steps backward cleanly
-    const desiredHash = '#step-' + step;
-    if (window.location.hash !== desiredHash) {
-      try {
-        history.replaceState({ step: step }, '', desiredHash);
-      } catch (e) {}
-    }
   }
 
-  function bootNavPolish() {
-    styleEditMyDetailsButton();
-    syncFloatingBackButton();
-
-    // Re-sync whenever step tabs or wizard panels update
-    const obs = new MutationObserver(function() {
-      styleEditMyDetailsButton();
-      syncFloatingBackButton();
+  window.addEventListener('DOMContentLoaded', function() {
+    updateNavAndGoldButton();
+    document.addEventListener('click', function(e) {
+      if (e.target && e.target.id === 'sp-floater-back') return;
+      setTimeout(updateNavAndGoldButton, 40);
     });
-    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style', 'aria-selected'] });
-
-    document.addEventListener('click', function() {
-      setTimeout(function() {
-        styleEditMyDetailsButton();
-        syncFloatingBackButton();
-      }, 30);
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bootNavPolish);
-  } else {
-    bootNavPolish();
-  }
+  });
 })();
