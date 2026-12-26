@@ -2957,64 +2957,35 @@ button.btn-primary {
   }
 }
 
+
 /* ==========================================================================
-   STEP 3 CUSTOM SKILL PERCENTAGE SLIDERS (v61)
+   CLEAN ACCENT SKILL BARS (NO RATINGS) & ZERO MID-WORD SPLITS ON MOBILE (v62)
    ========================================================================== */
-.sp-skill-ratings-box {
-  margin-top: 0.85rem;
-  padding: 0.9rem 1rem;
-  border-radius: 12px;
-  background: #FAF7F0;
-  border: 1.5px solid #D6CFC2;
+.sp-bar-pct {
+  display: none !important;
 }
 
-.sp-ratings-hint {
-  margin: 0;
-  font-size: 0.84rem;
-  color: #57534E;
+.sp-bar-bg {
+  height: 5px !important;
 }
 
-.sp-ratings-head {
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: #164A33;
-  margin-bottom: 0.65rem;
+/* Keep names, role labels, and skill words intact on narrow mobile preview */
+.sp-grid-sidebar .cv-name {
+  font-size: clamp(0.95rem, 3.6vw, 1.24rem) !important;
+  line-height: 1.22 !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
 }
 
-.sp-ratings-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
+.sp-grid-sidebar .sp-role {
+  font-size: clamp(0.62rem, 2.3vw, 0.76rem) !important;
+  letter-spacing: 0.03em !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
 }
 
-.sp-rating-row {
-  display: grid;
-  grid-template-columns: 1fr 115px 44px;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.84rem;
-  background: #FFFFFF;
-  padding: 0.45rem 0.65rem;
-  border-radius: 8px;
-  border: 1px solid #E5E0D5;
-}
-
-.sp-rating-name {
-  font-weight: 600;
-  color: #1C1917;
-  line-height: 1.3;
-}
-
-.sp-rating-slider {
-  width: 100%;
-  accent-color: #164A33;
-  cursor: pointer;
-}
-
-.sp-rating-val {
-  font-weight: 800;
-  font-size: 0.82rem;
-  color: #164A33;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+.sp-bar-lbl span:first-child {
+  font-size: clamp(0.68rem, 2.5vw, 0.78rem) !important;
+  word-break: keep-all !important;
+  overflow-wrap: break-word !important;
 }
