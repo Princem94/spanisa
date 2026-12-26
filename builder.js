@@ -2708,3 +2708,113 @@ document.addEventListener('click', (e) => {
     bootChunkGuard();
   }
 })();
+
+
+// ============================================================================
+// STEP 2 & 3 FLOATING BACK BUTTON, STEP HISTORY LINKING & GOLD EDIT BUTTON (v70)
+// ============================================================================
+(function initSpaniSaStepNavAndGoldEdit() {
+  function getCurrentStepNum() {
+    // Check active step pill / tab button first
+    const activeTab = document.querySelector('[data-step].active, [data-step][aria-selected="true"], .step-pill.active, .wizard-tab.active');
+    if (activeTab && activeTab.dataset.step) {
+      return parseInt(activeTab.dataset.step, 10);
+    }
+    // Fallback: inspect visible step panel
+    for (let s = 1; s <= 4; s++) {
+      const panel = document.getElementById('step-' + s) || document.querySelector('[data-step-panel="' + s + '"]');
+      if (panel && !panel.hidden && panel.style.display !== 'none' && panel.offsetParent !== null) {
+        return s;
+      }
+    }
+    return 1;
+  }
+
+  function goToStep(targetStep) {
+    const tab = document.querySelector('[data-step="' + targetStep + '"]');
+    if (tab) {
+      tab.click();
+      return;
+    }
+    if (typeof showStep === 'function') {
+      showStep(targetStep);
+    } else if (typeof setActiveStep === 'function') {
+      setActiveStep(targetStep);
+    }
+  }
+
+  function styleEditMyDetailsButton() {
+    document.querySelectorAll('button, a').forEach(function(el) {
+      if ((el.textContent || '').trim().toLowerCase() === 'edit my details') {
+        el.classList.add('sp-gold-edit-btn');
+      }
+    });
+  }
+
+  function syncFloatingBackButton() {
+    const step = getCurrentStepNum();
+    // Locate the sticky bottom action bar containing Clear data / Next / Preview
+    const clearBtn = Array.from(document.querySelectorAll('button')).find(function(b) {
+      return (b.textContent || '').includes('Clear data');
+    });
+    const bar = clearBtn ? clearBtn.parentElement : document.querySelector('.floating-actions, .sticky-footer, .wizard-footer');
+    if (!bar) return;
+
+    let backBtn = document.getElementById('sp-floater-back');
+    if (step === 2 || step === 3) {
+      if (!backBtn) {
+        backBtn = document.createElement('button');
+        backBtn.type = 'button';
+        backBtn.id = 'sp-floater-back';
+        backBtn.className = 'sp-floater-back-btn';
+        backBtn.textContent = '← Back';
+        backBtn.addEventListener('click', function() {
+          const cur = getCurrentStepNum();
+          if (cur > 1) {
+            goToStep(cur - 1);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+        bar.insertBefore(backBtn, bar.firstChild);
+      }
+      backBtn.style.display = 'inline-flex';
+      backBtn.style.alignItems = 'center';
+      backBtn.style.justifyContent = 'center';
+    } else if (backBtn) {
+      backBtn.style.display = 'none';
+    }
+
+    // Keep URL hash synced so phone hardware/browser Back button steps backward cleanly
+    const desiredHash = '#step-' + step;
+    if (window.location.hash !== desiredHash) {
+      try {
+        history.replaceState({ step: step }, '', desiredHash);
+      } catch (e) {}
+    }
+  }
+
+  function bootNavPolish() {
+    styleEditMyDetailsButton();
+    syncFloatingBackButton();
+
+    // Re-sync whenever step tabs or wizard panels update
+    const obs = new MutationObserver(function() {
+      styleEditMyDetailsButton();
+      syncFloatingBackButton();
+    });
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style', 'aria-selected'] });
+
+    document.addEventListener('click', function() {
+      setTimeout(function() {
+        styleEditMyDetailsButton();
+        syncFloatingBackButton();
+      }, 30);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootNavPolish);
+  } else {
+    bootNavPolish();
+  }
+})();
