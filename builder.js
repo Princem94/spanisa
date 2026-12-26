@@ -2545,7 +2545,7 @@ document.addEventListener('click', (e) => {
 
   function skillBarsHtml(list) {
     if (!list || !list.length) return '<p style="font-size:0.82rem;opacity:0.8;">Add skills in Step 3.</p>';
-    const pcts =;
+    const pcts = [95, 90, 88, 92, 85, 89, 86, 91];
     return '<div class="sp-bars">' + list.map(function(s, i) {
       const w = pcts[i % pcts.length];
       return '<div class="sp-bar-row"><div class="sp-bar-lbl">' + escapeHtml(s) + '</div><div class="sp-bar-bg"><div class="sp-bar-fill" style="width:' + w + '%"></div></div></div>';
