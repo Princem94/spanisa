@@ -3046,3 +3046,32 @@ button.btn-primary {
     page-break-inside: auto !important;
   }
 }
+
+/* ==========================================================================
+   48. UNBREAKABLE ITEM CHUNKS (TUCK ORPHAN LINES WITH SIBLINGS ON NEXT PAGE, v66)
+   ========================================================================== */
+.sp-chunk {
+  break-inside: avoid !important;
+  page-break-inside: avoid !important;
+  display: block;
+}
+
+@media print {
+  .sp-chunk,
+  .cv-entry,
+  .cv-item,
+  .cv-ref-item,
+  .sp-bar-row {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    orphans: 3 !important;
+    widows: 3 !important;
+  }
+
+  /* Keep section heading glued to the first .sp-chunk so headings are never orphaned */
+  .cv-section-title + .sp-chunk,
+  .cv-section-title + .cv-entry {
+    break-before: avoid !important;
+    page-break-before: avoid !important;
+  }
+}

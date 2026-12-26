@@ -2638,3 +2638,73 @@ document.addEventListener('click', (e) => {
   };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
 })();
+
+// ============================================================================
+// GROUP INDIVIDUAL CV ENTRIES INTO UNBREAKABLE PRINT CHUNKS (ZERO ORPHANS, v66)
+// ============================================================================
+(function initOrphanChunkGuard() {
+  function groupEntryChunks() {
+    const paper = document.getElementById('cv-paper');
+    if (!paper) return;
+
+    paper.querySelectorAll('.cv-section').forEach(function(sec) {
+      if (sec.dataset.chunksGrouped === '1') return;
+
+      // If builder.js already uses .cv-entry / .cv-item wrappers, mark them as unbreakable chunks
+      const existingEntries = sec.querySelectorAll('.cv-entry, .cv-item, .cv-ref-item');
+      if (existingEntries.length) {
+        existingEntries.forEach(function(el) { el.classList.add('sp-chunk'); });
+        sec.dataset.chunksGrouped = '1';
+        return;
+      }
+
+      // Otherwise group flat sibling elements (title line + date/issuer/bullets) into .sp-chunk cards
+      const titleEl = sec.querySelector('.cv-section-title, h2, h3');
+      const children = Array.from(sec.children).filter(function(c) { return c !== titleEl; });
+      if (children.length < 2) return;
+
+      // Detect start of a new item (bold title block / .cv-entry-head / strong first child)
+      const isItemStart = function(el) {
+        if (el.classList.contains('sp-bars') || el.classList.contains('sp-bar-row')) return false;
+        if (el.matches('.cv-entry-head, .cv-item-title, h3, h4')) return true;
+        const first = el.firstElementChild;
+        return !!(first && (first.tagName === 'STRONG' || first.tagName === 'B'));
+      };
+
+      const groups = [];
+      let current = [];
+      children.forEach(function(el) {
+        if (isItemStart(el) && current.length) {
+          groups.push(current);
+          current = [el];
+        } else {
+          current.push(el);
+        }
+      });
+      if (current.length) groups.push(current);
+
+      if (groups.length > 1) {
+        groups.forEach(function(grp) {
+          const box = document.createElement('div');
+          box.className = 'sp-chunk';
+          sec.insertBefore(box, grp[0]);
+          grp.forEach(function(node) { box.appendChild(node); });
+        });
+      }
+      sec.dataset.chunksGrouped = '1';
+    });
+  }
+
+  function bootChunkGuard() {
+    const paper = document.getElementById('cv-paper');
+    if (!paper) return;
+    new MutationObserver(groupEntryChunks).observe(paper, { childList: true, subtree: true });
+    groupEntryChunks();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootChunkGuard);
+  } else {
+    bootChunkGuard();
+  }
+})();
