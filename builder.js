@@ -2709,81 +2709,68 @@ document.addEventListener('click', (e) => {
   }
 })();
 
-
 // ============================================================================
-// STEP 2 & 3 FLOATING BACK BUTTON, STEP LINKING & GOLD EDIT BUTTON (v71 - SAFE)
+// STEP 2 & 3 FLOATING "← Back" + BORDERLESS GOLD EDIT + TEMPLATE SYNC (v72)
 // ============================================================================
-(function initSpaniSaStepNavSafe() {
-  function getCurrentStepNum() {
-    const activeTab = document.querySelector('[data-step].active, [data-step][aria-selected="true"], .step-pill.active, .wizard-tab.active');
-    if (activeTab && activeTab.dataset.step) {
-      return parseInt(activeTab.dataset.step, 10);
+(function initSpaniSaStepFloaterAndTemplates() {
+  function switchWizardStep(targetStep) {
+    const pill = document.querySelector('.step-pill[data-step="' + targetStep + '"]');
+    if (pill) {
+      pill.click();
+    } else if (typeof goToStep === 'function') {
+      goToStep(targetStep);
     }
-    for (let s = 1; s <= 4; s++) {
-      const panel = document.getElementById('step-' + s) || document.querySelector('[data-step-panel="' + s + '"]');
-      if (panel && !panel.hidden && panel.style.display !== 'none' && panel.offsetParent !== null) {
-        return s;
-      }
-    }
-    return 1;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function goToStep(targetStep) {
-    const tab = document.querySelector('[data-step="' + targetStep + '"]');
-    if (tab) {
-      tab.click();
-      return;
-    }
-    if (typeof showStep === 'function') showStep(targetStep);
-  }
+  function setupFloatersAndEditBtn() {
+    [
+      { barId: 'step-2-floating-bar', targetStep: 1 },
+      { barId: 'step-3-floating-bar', targetStep: 2 }
+    ].forEach(function(cfg) {
+      const bar = document.getElementById(cfg.barId);
+      if (!bar || bar.querySelector('.sp-floater-back-btn')) return;
 
-  function updateNavAndGoldButton() {
-    document.querySelectorAll('button, a').forEach(function(el) {
-      if ((el.textContent || '').trim().toLowerCase() === 'edit my details') {
-        el.classList.add('sp-gold-edit-btn');
+      const backBtn = document.createElement('button');
+      backBtn.type = 'button';
+      backBtn.className = 'sp-floater-back-btn';
+      backBtn.setAttribute('aria-label', 'Back to step ' + cfg.targetStep);
+      backBtn.textContent = '← Back';
+
+      backBtn.addEventListener('click', function(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        switchWizardStep(cfg.targetStep);
+      });
+
+      const rightBox = bar.querySelector('.floating-bar-right');
+      if (rightBox) {
+        bar.insertBefore(backBtn, rightBox);
+      } else {
+        bar.appendChild(backBtn);
       }
     });
 
-    const step = getCurrentStepNum();
-    const clearBtn = Array.from(document.querySelectorAll('button')).find(function(b) {
-      return (b.textContent || '').includes('Clear data');
-    });
-    const bar = clearBtn ? clearBtn.parentElement : document.querySelector('.floating-actions, .sticky-footer, .wizard-footer');
-    if (!bar) return;
-
-    let backBtn = document.getElementById('sp-floater-back');
-    if (step === 2 || step === 3) {
-      if (!backBtn) {
-        backBtn = document.createElement('button');
-        backBtn.type = 'button';
-        backBtn.id = 'sp-floater-back';
-        backBtn.className = 'sp-floater-back-btn';
-        backBtn.textContent = '← Back';
-        backBtn.addEventListener('click', function(ev) {
-          ev.stopPropagation();
-          const cur = getCurrentStepNum();
-          if (cur > 1) {
-            goToStep(cur - 1);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-        });
-        bar.insertBefore(backBtn, bar.firstChild);
-      }
-      if (backBtn.style.display !== 'inline-flex') {
-        backBtn.style.display = 'inline-flex';
-        backBtn.style.alignItems = 'center';
-        backBtn.style.justifyContent = 'center';
-      }
-    } else if (backBtn && backBtn.style.display !== 'none') {
-      backBtn.style.display = 'none';
-    }
+    const editBtn = document.getElementById('edit-details-btn');
+    if (editBtn) editBtn.classList.add('sp-gold-edit-btn');
   }
 
-  window.addEventListener('DOMContentLoaded', function() {
-    updateNavAndGoldButton();
-    document.addEventListener('click', function(e) {
-      if (e.target && e.target.id === 'sp-floater-back') return;
-      setTimeout(updateNavAndGoldButton, 40);
-    });
+  // Ensure template and palette changes always refresh #cv-paper cleanly
+  document.addEventListener('change', function(e) {
+    if (e.target && (e.target.name === 'cvTemplate' || e.target.name === 'cvPalette')) {
+      const paper = document.getElementById('cv-paper');
+      if (paper && e.target.name === 'cvTemplate') {
+        paper.className = 'cv-paper template-' + e.target.value;
+      }
+      if (typeof renderPreviewAndOrder === 'function') {
+        renderPreviewAndOrder();
+      }
+    }
   });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupFloatersAndEditBtn);
+  } else {
+    setupFloatersAndEditBtn();
+  }
 })();

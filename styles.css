@@ -3025,9 +3025,9 @@ button.btn-primary {
 .sp-gold-edit-btn {
   background: #D4A843 !important;
   color: #1C1917 !important;
-  border: 2px solid #9A721E !important;
+  border: none !important;
   font-weight: 800 !important;
-  box-shadow: 0 3px 10px rgba(212, 168, 67, 0.32) !important;
+  box-shadow: none !important;
 }
 
 .sp-gold-edit-btn:hover,
@@ -3036,17 +3036,52 @@ button.btn-primary {
   transform: translateY(-1px);
 }
 
-.sp-floater-back-btn {
-  background: #FAF7F0 !important;
-  color: #1C1917 !important;
-  border: 2px solid #1C1917 !important;
-  font-weight: 800 !important;
-  border-radius: 10px;
-  padding: 0.65rem 0.95rem;
-  cursor: pointer;
-  white-space: nowrap;
+/* ==========================================================================
+   48. BORDERLESS CRIMSON FLOATING "← Back" (STEPS 2 & 3) + BORDERLESS GOLD EDIT (v72)
+   ========================================================================== */
+#step-2-floating-bar,
+#step-3-floating-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
-.sp-floater-back-btn:hover {
-  background: #EFE9DC !important;
+.sp-floater-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #BF112B !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+  padding: 0.72rem 1rem !important;
+  font-family: inherit !important;
+  font-size: 0.92rem !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  cursor: pointer !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.sp-floater-back-btn:hover,
+.sp-floater-back-btn:focus-visible {
+  background-color: #9E0B22 !important;
+}
+
+.sp-floater-back-btn:active {
+  transform: scale(0.98);
+}
+
+#edit-details-btn,
+.sp-gold-edit-btn {
+  background: #D4A843 !important;
+  color: #1C1917 !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-weight: 800 !important;
 }
