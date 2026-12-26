@@ -2519,117 +2519,105 @@ document.addEventListener('click', (e) => {
   setTimeout(convertManualEducationBlocks, 120);
 })();
 
-// ============================================================================
-// SPANISA 2-COLUMN VISUAL TEMPLATES (PRO EMERALD SIDEBAR & ASYMMETRIC SPLIT)
-// ============================================================================
-(function initSpaniSaCustomVisualTemplates() {
-  const SIDE_KEYS = new Set(['skills', 'languages', 'certifications', 'awards']);
-
-  function getSelectedTpl() {
-    const el = document.querySelector('input[name="cvTemplate"]:checked');
-    return el ? el.value : 'ats';
-  }
-
-  function getInitials(name) {
-    const p = (name || 'Your Name').trim().split(/\s+/);
+// SPANISA 2-COLUMN LIVE PREVIEW + PALETTE SYNC
+(function() {
+  const SIDE = ['skill', 'language', 'certif', 'award', 'honour', 'interest', 'refer'];
+  const isSide = (t) => SIDE.some((k) => (t || '').toLowerCase().includes(k));
+  const getTpl = () => (document.querySelector('input[name="cvTemplate"]:checked') || {}).value || '';
+  const initials = (n) => {
+    const p = (n || 'Your Name').trim().split(/\s+/);
     return ((p[0]?.[0] || 'S') + (p[1]?.[0] || '')).toUpperCase();
-  }
+  };
 
-  function avatarHtml(draft, fullName) {
-    const pic = draft.photoDataUrl || draft.profilePhoto || '';
-    if (pic && pic.startsWith('data:image')) {
-      return '<div class="sp-round-pic"><img src="' + pic + '" alt="' + escapeHtml(fullName) + '" /></div>';
+  function makeBars(sec) {
+    const h = sec.querySelector('.cv-section-title, h2, h3');
+    if (!h || !h.textContent.toLowerCase().includes('skill')) return;
+    let items = Array.from(sec.querySelectorAll('li, .cv-skill-tag, .skill-pill, span'))
+      .map((e) => e.textContent.trim()).filter((t) => t && t !== h.textContent && t.length < 48);
+    if (!items.length && sec.querySelector('p')) {
+      items = sec.querySelector('p').textContent.split(/[,•|·]/).map((s) => s.trim()).filter(Boolean);
     }
-    return '<div class="sp-round-pic sp-round-initials">' + escapeHtml(getInitials(fullName)) + '</div>';
+    items = Array.from(new Set(items)).slice(0, 10);
+    if (!items.length) return;
+    const w = [95, 90, 88, 92, 85, 89, 86, 91];
+    const box = document.createElement('div');
+    box.className = 'sp-bars';
+    items.forEach((sk, i) => {
+      const pct = w[i % w.length];
+      box.innerHTML += `<div class="sp-bar-row"><div class="sp-bar-lbl"><span>${sk}</span><span>${pct}%</span></div><div class="sp-bar-bg"><div class="sp-bar-fill" style="width:${pct}%"></div></div></div>`;
+    });
+    Array.from(sec.children).forEach((c) => { if (c !== h) c.remove(); });
+    sec.appendChild(box);
   }
 
-  function skillBarsHtml(list) {
-    if (!list || !list.length) return '<p style="font-size:0.82rem;opacity:0.8;">Add skills in Step 3.</p>';
-    const pcts = [95, 90, 88, 92, 85, 89, 86, 91];
-    return '<div class="sp-bars">' + list.map(function(s, i) {
-      const w = pcts[i % pcts.length];
-      return '<div class="sp-bar-row"><div class="sp-bar-lbl">' + escapeHtml(s) + '</div><div class="sp-bar-bg"><div class="sp-bar-fill" style="width:' + w + '%"></div></div></div>';
-    }).join('') + '</div>';
-  }
-
-  function renderCustomTwoCol() {
+  function render2Col() {
     const paper = document.getElementById('cv-paper');
-    if (!paper) return;
-    const tpl = getSelectedTpl();
-    if (tpl !== 'pro-sidebar' && tpl !== 'asymmetric-split') return;
-    if (paper.dataset.spRendered === tpl) return;
+    const tpl = getTpl();
+    if (!paper || (tpl !== 'pro-sidebar' && tpl !== 'asymmetric-split')) return;
+    if (paper.querySelector('.sp-grid-sidebar, .sp-grid-split')) return;
 
-    const draft = typeof loadDraft === 'function' ? loadDraft() : {};
-    const data = typeof collectCvData === 'function' ? collectCvData() : null;
-    if (!data) return;
+    const name = (paper.querySelector('.cv-name, h1')?.textContent || 'Your Name').trim();
+    const contactTxt = paper.querySelector('.cv-contact, .cv-header-contact')?.textContent || '';
+    const contacts = contactTxt.split(/[•|·]/).map((s) => s.trim()).filter(Boolean);
+    let draft = {};
+    try { draft = JSON.parse(localStorage.getItem('spanisa_cv_draft_v1') || localStorage.getItem('spanisaCvDraft') || '{}'); } catch (e) {}
+    const pic = draft.photoDataUrl || draft.profilePhoto || '';
+    const role = draft.targetRole || draft.industry || '';
 
-    const keys = typeof getActiveSectionKeys === 'function' ? getActiveSectionKeys(data) : [];
-    const sideKeys = keys.filter(function(k) { return SIDE_KEYS.has(k); });
-    const mainKeys = keys.filter(function(k) { return !SIDE_KEYS.has(k); });
+    const av = document.createElement('div');
+    av.className = 'sp-round-pic';
+    if (pic.startsWith('data:image')) av.innerHTML = `<img src="${pic}" alt="${name}" />`;
+    else { av.classList.add('sp-round-initials'); av.textContent = initials(name); }
 
-    const renderSide = function(k) {
-      if (k === 'skills') {
-        return '<section class="cv-section"><h2 class="cv-section-title">Core Skills</h2>' + skillBarsHtml(data.skillsList) + '</section>';
-      }
-      if (k === 'languages') {
-        return '<section class="cv-section"><h2 class="cv-section-title">Languages</h2><div class="sp-pills">' +
-          data.languages.map(function(l) { return '<span class="sp-pill">' + escapeHtml(l) + '</span>'; }).join('') +
-          '</div></section>';
-      }
-      return renderSectionHtml(k, data);
-    };
+    const sideSecs = [], mainSecs = [];
+    paper.querySelectorAll('.cv-section, section').forEach((sec) => {
+      const clone = sec.cloneNode(true);
+      const h = clone.querySelector('.cv-section-title, h2, h3');
+      if (h && isSide(h.textContent)) { makeBars(clone); sideSecs.push(clone); }
+      else mainSecs.push(clone);
+    });
+    if (!sideSecs.length && !mainSecs.length) return;
 
-    const pic = avatarHtml(draft, data.fullName || 'Your Name');
-    const name = escapeHtml(data.fullName || 'Your Name');
-    const role = draft.industry ? '<p class="sp-role">' + escapeHtml(draft.industry) + '</p>' : '';
-    const contacts = data.contactParts.map(function(c) { return '<span>' + escapeHtml(c) + '</span>'; }).join('');
-
+    const wrap = document.createElement('div');
     if (tpl === 'pro-sidebar') {
-      paper.innerHTML =
-        '<div class="sp-grid-sidebar">' +
-          '<aside class="sp-side">' +
-            pic +
-            '<div class="sp-id"><h1 class="cv-name">' + name + '</h1>' + role + '</div>' +
-            '<div class="sp-contacts">' + (contacts || '<span>Your contact details</span>') + '</div>' +
-            sideKeys.map(renderSide).join('') +
-          '</aside>' +
-          '<div class="sp-main">' +
-            mainKeys.map(function(k) { return renderSectionHtml(k, data); }).join('') +
-          '</div>' +
-        '</div>';
+      wrap.className = 'sp-grid-sidebar';
+      const aside = document.createElement('aside');
+      aside.className = 'sp-side';
+      aside.appendChild(av);
+      aside.innerHTML += `<div class="sp-id"><h1 class="cv-name">${name}</h1>${role ? `<p class="sp-role">${role}</p>` : ''}</div>` +
+        (contacts.length ? `<div class="sp-contacts">${contacts.map((c) => `<span>${c}</span>`).join('')}</div>` : '');
+      sideSecs.forEach((s) => aside.appendChild(s));
+      const main = document.createElement('div');
+      main.className = 'sp-main';
+      mainSecs.forEach((m) => main.appendChild(m));
+      wrap.append(aside, main);
     } else {
-      paper.innerHTML =
-        '<div class="sp-grid-split">' +
-          '<header class="sp-banner">' +
-            pic +
-            '<div class="sp-banner-info"><h1 class="cv-name">' + name + '</h1>' + role +
-            '<div class="sp-banner-contacts">' + (contacts || '<span>Your contact details</span>') + '</div></div>' +
-          '</header>' +
-          '<div class="sp-split-cols">' +
-            '<div class="sp-main">' + mainKeys.map(function(k) { return renderSectionHtml(k, data); }).join('') + '</div>' +
-            '<aside class="sp-side">' + sideKeys.map(renderSide).join('') + '</aside>' +
-          '</div>' +
-        '</div>';
+      wrap.className = 'sp-grid-split';
+      const head = document.createElement('header');
+      head.className = 'sp-banner';
+      head.appendChild(av);
+      head.innerHTML += `<div class="sp-banner-info"><h1 class="cv-name">${name}</h1>${role ? `<p class="sp-role">${role}</p>` : ''}` +
+        (contacts.length ? `<div class="sp-banner-contacts">${contacts.map((c) => `<span>${c}</span>`).join('')}</div>` : '') + `</div>`;
+      const cols = document.createElement('div');
+      cols.className = 'sp-split-cols';
+      const main = document.createElement('div');
+      main.className = 'sp-main';
+      mainSecs.forEach((m) => main.appendChild(m));
+      const aside = document.createElement('aside');
+      aside.className = 'sp-side';
+      sideSecs.forEach((s) => aside.appendChild(s));
+      cols.append(main, aside);
+      wrap.append(head, cols);
     }
-    paper.dataset.spRendered = tpl;
+    paper.innerHTML = '';
+    paper.appendChild(wrap);
   }
 
-  document.addEventListener('change', function(e) {
-    if (e.target && e.target.name === 'cvTemplate') {
-      const paper = document.getElementById('cv-paper');
-      if (paper) delete paper.dataset.spRendered;
-      if (typeof renderPreviewAndOrder === 'function') renderPreviewAndOrder();
-      setTimeout(renderCustomTwoCol, 15);
-    }
-  });
-
-  document.addEventListener('click', function(e) {
-    if (e.target && e.target.closest('#to-step-4, #to-step-4-floating, [data-step="4"], .palette-swatch, .radio-card')) {
-      const paper = document.getElementById('cv-paper');
-      if (paper) delete paper.dataset.spRendered;
-      setTimeout(renderCustomTwoCol, 30);
-    }
-  });
-
-  window.addEventListener('DOMContentLoaded', function() { setTimeout(renderCustomTwoCol, 150); });
+  const boot = () => {
+    const p = document.getElementById('cv-paper');
+    if (!p) return;
+    new MutationObserver(render2Col).observe(p, { childList: true });
+    render2Col();
+  };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
 })();
