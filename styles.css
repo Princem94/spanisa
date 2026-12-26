@@ -3010,3 +3010,39 @@ button.btn-primary {
     overflow-wrap: normal !important;
   }
 }
+
+/* ==========================================================================
+   47. CLEAN A4 PRINT PAGE-BREAK PROTECTION (NO SPLIT ENTRIES OR HEADINGS, v65)
+   ========================================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  /* Keep section headings attached to the first item beneath them */
+  .cv-paper .cv-section-title,
+  .cv-paper h1,
+  .cv-paper h2,
+  .cv-paper h3 {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  /* Prevent individual job entries, certificates, references & skill bars from splitting mid-item */
+  .cv-paper .cv-entry,
+  .cv-paper .cv-item,
+  .cv-paper .cv-ref-item,
+  .cv-paper .sp-bar-row,
+  .cv-paper .sp-round-pic,
+  .cv-paper .sp-banner {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* Allow large multi-item sections (like Work Experience or Certificates) to flow across pages cleanly */
+  .cv-paper .cv-section {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+}
