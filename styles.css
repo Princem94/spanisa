@@ -3075,3 +3075,16 @@ button.btn-primary {
     page-break-before: avoid !important;
   }
 }
+
+/* Strict 1-line orphan protection only (never pushes whole jobs, v69) */
+@media print {
+  .cv-paper .cv-section-title {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+  .cv-paper p,
+  .cv-paper li {
+    orphans: 2 !important;
+    widows: 2 !important;
+  }
+}
