@@ -3495,84 +3495,57 @@ button.btn-primary:hover,
 }
 
 
+
+
 /* ==========================================================================
-   59. BORDERLESS SKILLS SUGGESTION BOX & SEPARATE REMOVABLE SKILL CHIPS (v84)
+   59. CLEAN SUGGESTED SKILL PILLS & SEPARATE #85CED1 RENDERED SKILL CHIPS (v86)
    ========================================================================== */
-.step-card > div[style*="border"],
-.repeatable-item div[style*="border"],
+/* Borderless warm cream Suggested Skills container */
+#skills-suggestions-box,
 .skills-suggestions-box,
-#skills-suggestions-container {
+.step-card > div[style*="background"] {
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
 }
 
-/* Individual removable skill chips below the Core Skills textarea */
-.skill-chips-row,
-#skills-chips-container {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 0.45rem !important;
-  margin-top: 0.65rem !important;
-}
-
-.skill-chip,
-.skill-chips-row > span,
-#skills-chips-container > span {
+/* Suggested skill pill buttons: unselected = crisp white pill, selected = dark #1C1917 pill */
+.sp-skill-sugg-btn {
   display: inline-flex !important;
   align-items: center !important;
-  gap: 0.45rem !important;
-  padding: 0.38rem 0.78rem !important;
-  background-color: #EFE7D6 !important;
+  padding: 0.42rem 0.85rem !important;
+  background-color: #FFFFFF !important;
   color: #111111 !important;
   border: none !important;
   border-radius: 999px !important;
   font-size: 0.85rem !important;
   font-weight: 700 !important;
   line-height: 1.25 !important;
-}
-
-.skill-chip-remove,
-.skill-chips-row button,
-#skills-chips-container button {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: #BF112B !important;
-  font-size: 1rem !important;
-  font-weight: 900 !important;
-  line-height: 1 !important;
-  padding: 0 0.15rem !important;
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08) !important;
   cursor: pointer !important;
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
+.sp-skill-sugg-btn.is-selected {
+  background-color: #1C1917 !important;
+  color: #FFFFFF !important;
+}
 
-/* ==========================================================================
-   60. SEPARATE RENDERED SKILL CHIPS IN AQUA-MINT (#85CED1, MATCHING "TIPS", v85)
-   ========================================================================== */
-#skills-chips-container,
-.skill-chips-row,
-[id*="skill"][id*="chip"],
-[class*="skill"][class*="chip"] {
+/* Rendered selected skill chips container below the textarea */
+#sp-selected-skills-chips {
   display: flex !important;
   flex-wrap: wrap !important;
   gap: 0.45rem !important;
   margin-top: 0.65rem !important;
-  border: none !important;
-  background: transparent !important;
-  padding: 0 !important;
 }
 
-.skill-chip,
-.skill-chips-row > span,
-#skills-chips-container > span,
-[id*="skill"][id*="chip"] > span,
-[class*="skill"][class*="chip"] > span {
+/* Each rendered skill in its own separate #85CED1 aqua-mint pill (matching Tips) */
+.sp-rendered-skill-pill {
   display: inline-flex !important;
   align-items: center !important;
   gap: 0.45rem !important;
-  width: auto !important;
-  padding: 0.4rem 0.8rem !important;
+  padding: 0.42rem 0.82rem !important;
   background-color: #85CED1 !important;
   color: #111111 !important;
   border: none !important;
@@ -3580,14 +3553,9 @@ button.btn-primary:hover,
   font-size: 0.85rem !important;
   font-weight: 700 !important;
   line-height: 1.25 !important;
-  box-shadow: none !important;
 }
 
-.skill-chip-remove,
-.skill-chips-row button,
-#skills-chips-container button,
-[id*="skill"][id*="chip"] button,
-[class*="skill"][class*="chip"] button {
+.sp-rendered-skill-remove {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
