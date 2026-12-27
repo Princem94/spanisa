@@ -3381,3 +3381,31 @@ select:focus {
   outline: 2px solid #BF112B !important;
   box-shadow: 0 2px 8px rgba(191, 17, 43, 0.18) !important;
 }
+
+/* ==========================================================================
+   56. RICHER WARM CREAM SURFACES FOR STRONGER WHITE-ON-CREAM CONTRAST (v81)
+   ========================================================================== */
+:root {
+  --bg-cream: #F3ECE0;
+}
+
+body,
+.site-footer {
+  background-color: #F3ECE0 !important;
+}
+
+/* Richer warm cream on repeatable blocks so pure white (#FFFFFF) inputs pop cleanly */
+.repeatable-item {
+  background-color: #EFE7D6 !important;
+  box-shadow: inset 0 0 0 1px rgba(28, 25, 23, 0.06) !important;
+}
+
+/* Richer warm cream on inputs sitting directly inside white cards */
+.step-card > .form-stack .text-input,
+.step-card > .form-group .text-input,
+.step-card > .form-group .textarea-input,
+.custom-industry-group .text-input {
+  background-color: #EFE7D6 !important;
+  border: none !important;
+  box-shadow: inset 0 1px 2px rgba(28, 25, 23, 0.06) !important;
+}
