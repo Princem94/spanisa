@@ -3645,3 +3645,28 @@ ul.skill-chip-list > li.skill-chip > button.skill-chip-remove {
     padding-top: 2rem !important;
   }
 }
+
+/* ==========================================================================
+   63. WHITE, BORDERLESS TEMPLATE CARDS & COLOUR PALETTE SWATCHES (v97)
+   ========================================================================== */
+/* 1. Keep all Template radio cards pure #FFFFFF white with zero borders (unselected & selected) */
+#step-4 .radio-card,
+#step-4 .radio-card:has(input:checked) {
+  background-color: #FFFFFF !important;
+  border: none !important;
+  box-shadow: 0 1px 4px rgba(28, 25, 23, 0.08) !important;
+}
+
+/* Subtle warm highlight only when selected so it still feels unmistakably chosen without changing white contrast */
+#step-4 .radio-card:has(input:checked) {
+  box-shadow: 0 2px 8px rgba(28, 25, 23, 0.14) !important;
+}
+
+/* 2. Remove borders on all Colour Palette swatch buttons (keep unselected #FFFFFF white & selected #1C1917 dark) */
+#step-4 div[style*="background"] button[type="button"],
+#step-4 [class*="palette"] button[type="button"],
+#step-4 [id*="palette"] button[type="button"] {
+  border: none !important;
+  outline: none !important;
+  box-shadow: 0 1px 4px rgba(28, 25, 23, 0.08) !important;
+}
