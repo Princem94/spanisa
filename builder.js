@@ -351,7 +351,7 @@ document.addEventListener('DOMContentLoaded', () => {
    */
   function parseSkills(rawText) {
     const lines = rawText
-      .split(/\r?\n/)
+      .split(/\r?\n|,(?![^(]*\))/)
       .map((s) => s.trim())
       .filter((s) => s.length > 0);
     return Array.from(new Set(lines));
