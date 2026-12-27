@@ -3446,3 +3446,50 @@ body,
 .repeatable-item div[style*="border"] {
   border-color: #85CED1 !important;
 }
+
+/* ==========================================================================
+   58. BORDERLESS PRIMARY BUTTONS, WHITE CUSTOM INDUSTRY INPUT & SOLID AQUA CALLOUTS (v83)
+   ========================================================================== */
+/* 1. Remove black borders on "Start Building", "Download PDF", "Continue to experience" & all primary buttons */
+.btn-primary,
+a.btn-primary,
+button.btn-primary,
+#download-pdf-btn,
+#to-step-2,
+#to-step-3 {
+  border: none !important;
+  outline: none !important;
+  box-shadow: 0 3px 8px rgba(191, 17, 43, 0.22) !important;
+  border-radius: 10px !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible,
+a.btn-primary:hover,
+button.btn-primary:hover,
+#download-pdf-btn:hover {
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(191, 17, 43, 0.3) !important;
+}
+
+/* 2. Make "Your industry, if it is not listed" pure white (#FFFFFF) for crisp contrast on the cream page */
+#custom-industry,
+.custom-industry-group .text-input {
+  background-color: #FFFFFF !important;
+  border: none !important;
+  box-shadow: 0 1px 4px rgba(28, 25, 23, 0.08) !important;
+}
+
+/* 3. Fill "Saved privately on your device..." & "Tips" boxes with solid #85CED1 aqua-mint */
+.privacy-notice,
+.tips-banner {
+  background-color: #85CED1 !important;
+  border: 2px solid #85CED1 !important;
+  color: #111111 !important;
+}
+
+.privacy-notice p,
+.tips-banner p,
+.tips-header h2 {
+  color: #111111 !important;
+}
