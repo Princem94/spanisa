@@ -3588,3 +3588,14 @@ ul.skill-chip-list > li.skill-chip > button.skill-chip-remove {
   margin: 0 !important;
   cursor: pointer !important;
 }
+
+
+/* ==========================================================================
+   60. HIGHLIGHT SELECTED SUGGESTED SKILL PILLS IN CORE SKILLS ONLY (v92)
+   ========================================================================== */
+[data-section-id="skills"] button[type="button"].is-selected,
+[data-section-id="skills"] button[type="button"].active,
+[data-section-id="skills"] button[type="button"][aria-pressed="true"] {
+  background-color: #1C1917 !important;
+  color: #FFFFFF !important;
+}

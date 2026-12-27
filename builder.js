@@ -2806,3 +2806,53 @@ document.addEventListener('click', (e) => {
     setTimeout(scanAndApply, 50);
   });
 })();
+
+
+// ============================================================================
+// SYNC DARK HIGHLIGHT ON SELECTED SUGGESTED SKILL PILLS (CORE SKILLS ONLY, v92)
+// ============================================================================
+(function syncCoreSkillsPillHighlight() {
+  function getSkillSet(raw) {
+    return new Set(
+      String(raw || '')
+        .split(/\r?\n|,(?![^(]*\))/)
+        .map(function(s) { return s.trim().toLowerCase(); })
+        .filter(Boolean)
+    );
+  }
+
+  function updateHighlights() {
+    var skillsSection = document.querySelector('[data-section-id="skills"]');
+    if (!skillsSection) return;
+    var textarea = skillsSection.querySelector('textarea');
+    if (!textarea) return;
+
+    var selected = getSkillSet(textarea.value);
+    skillsSection.querySelectorAll('button[type="button"]').forEach(function(btn) {
+      if (btn.classList.contains('skill-chip-remove')) return;
+      var label = (btn.textContent || '').trim().toLowerCase();
+      if (!label) return;
+      var isOn = selected.has(label);
+      btn.classList.toggle('is-selected', isOn);
+      btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', updateHighlights);
+  } else {
+    updateHighlights();
+  }
+
+  document.addEventListener('input', function(e) {
+    if (e.target && e.target.closest('[data-section-id="skills"]')) {
+      setTimeout(updateHighlights, 10);
+    }
+  });
+
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.closest('[data-section-id="skills"]')) {
+      setTimeout(updateHighlights, 20);
+    }
+  });
+})();
