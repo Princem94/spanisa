@@ -349,12 +349,21 @@ document.addEventListener('DOMContentLoaded', () => {
    * @param {string} rawText
    * @returns {string[]}
    */
-  function parseSkills(rawText) {
-    const lines = rawText
-      .split(/\r?\n/)
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
-    return Array.from(new Set(lines));
+  function parseSkills(raw) {
+    const parts = String(raw || '').split(/?
+|,(?![^(]*\))/);
+    const seen = new Set();
+    const out = [];
+    for (const part of parts) {
+      const clean = part.trim();
+      if (!clean) continue;
+      const key = clean.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(clean);
+      }
+    }
+    return out;
   }
 
   /**
@@ -2810,148 +2819,3 @@ document.addEventListener('click', (e) => {
 
 
 
-// ============================================================================
-// SUBJECT-STYLE SKILLS TOGGLE + SEPARATE #85CED1 RENDERED SKILL PILLS (v86)
-// ============================================================================
-(function initCleanSkillsModule() {
-  function parseSkills(raw) {
-    var parts = String(raw || '').split(/\r?\n|,(?![^(]*\))/);
-    var seen = new Set();
-    var out = [];
-    parts.forEach(function(item) {
-      var clean = item.trim();
-      if (!clean) return;
-      var key = clean.toLowerCase();
-      if (!seen.has(key)) {
-        seen.add(key);
-        out.push(clean);
-      }
-    });
-    return out;
-  }
-
-  function getSkillsTextarea() {
-    return document.getElementById('skills-input') ||
-           document.querySelector('textarea[name="skills"], input[name="skills"]');
-  }
-
-  function syncSkillsUI() {
-    var ta = getSkillsTextarea();
-    if (!ta) return;
-    var card = ta.closest('.step-card');
-    if (!card) return;
-
-    var skills = parseSkills(ta.value);
-    var lowerSet = new Set(skills.map(function(s) { return s.toLowerCase(); }));
-
-    // 1. Style and sync Suggested Skills pills (exact same behavior as Suggested Subjects)
-    var suggBox = card.querySelector('div[style*="background"]');
-    if (suggBox) {
-      suggBox.style.setProperty('border', 'none', 'important');
-      suggBox.querySelectorAll('button').forEach(function(btn) {
-        var label = (btn.textContent || '').trim();
-        if (!label) return;
-        btn.classList.add('sp-skill-sugg-btn');
-        if (lowerSet.has(label.toLowerCase())) {
-          btn.classList.add('is-selected');
-        } else {
-          btn.classList.remove('is-selected');
-        }
-      });
-    }
-
-    // 2. Hide any legacy single-block chip box and render separate #85CED1 pills
-    Array.from(card.children).forEach(function(child) {
-      if (child !== ta && child !== suggBox && child.id !== 'sp-selected-skills-chips' &&
-          (child.id.indexOf('chip') !== -1 || child.className.indexOf('chip') !== -1)) {
-        child.style.display = 'none';
-      }
-    });
-
-    var chipsHost = document.getElementById('sp-selected-skills-chips');
-    if (!chipsHost) {
-      chipsHost = document.createElement('div');
-      chipsHost.id = 'sp-selected-skills-chips';
-      ta.insertAdjacentElement('afterend', chipsHost);
-    }
-
-    chipsHost.innerHTML = '';
-    skills.forEach(function(skill, idx) {
-      var pill = document.createElement('span');
-      pill.className = 'sp-rendered-skill-pill';
-
-      var textSpan = document.createElement('span');
-      textSpan.textContent = skill;
-
-      var xBtn = document.createElement('button');
-      xBtn.type = 'button';
-      xBtn.className = 'sp-rendered-skill-remove';
-      xBtn.setAttribute('aria-label', 'Remove ' + skill);
-      xBtn.textContent = '×';
-      xBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        var next = parseSkills(ta.value).filter(function(_, i) { return i !== idx; });
-        ta.value = next.join('\n');
-        ta.dispatchEvent(new Event('input', { bubbles: true }));
-        ta.dispatchEvent(new Event('change', { bubbles: true }));
-        syncSkillsUI();
-      });
-
-      pill.appendChild(textSpan);
-      pill.appendChild(xBtn);
-      chipsHost.appendChild(pill);
-    });
-  }
-
-  function bindSkillsCard() {
-    var ta = getSkillsTextarea();
-    if (!ta) return;
-    var card = ta.closest('.step-card');
-    if (!card) return;
-
-    // Deduplicate & normalize any existing comma-separated skills on load
-    var initial = parseSkills(ta.value);
-    ta.value = initial.join('\n');
-
-    ta.addEventListener('input', syncSkillsUI);
-
-    // Capture-phase click handler on Suggested Skills box: 1st tap adds, 2nd tap removes (just like Subjects)
-    card.addEventListener('click', function(e) {
-      var btn = e.target.closest('button');
-      if (!btn || btn.classList.contains('sp-rendered-skill-remove')) return;
-      var suggBox = btn.closest('div[style*="background"]');
-      if (!suggBox) return;
-
-      e.preventDefault();
-      e.stopImmediatePropagation();
-
-      var skill = (btn.textContent || '').trim();
-      if (!skill) return;
-
-      var list = parseSkills(ta.value);
-      var idx = list.findIndex(function(s) { return s.toLowerCase() === skill.toLowerCase(); });
-      if (idx !== -1) {
-        list.splice(idx, 1);
-      } else {
-        list.push(skill);
-      }
-
-      ta.value = list.join('\n');
-      ta.dispatchEvent(new Event('input', { bubbles: true }));
-      ta.dispatchEvent(new Event('change', { bubbles: true }));
-      syncSkillsUI();
-    }, true);
-
-    syncSkillsUI();
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bindSkillsCard);
-  } else {
-    bindSkillsCard();
-  }
-  document.addEventListener('click', function() {
-    setTimeout(syncSkillsUI, 60);
-  });
-})();
