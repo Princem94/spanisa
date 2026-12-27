@@ -3409,3 +3409,40 @@ body,
   border: none !important;
   box-shadow: inset 0 1px 2px rgba(28, 25, 23, 0.06) !important;
 }
+
+/* ==========================================================================
+   57. BORDERLESS SUGGESTION SELECTOR PILLS & AQUA-MINT SECTION BORDERS (v82)
+   ========================================================================== */
+/* 1. Remove black borders on all Suggested Skills & Suggested Subjects selector pills */
+.step-card button[type="button"]:not(.btn-primary):not(.btn-secondary):not(.btn-gold-add):not(.btn-remove-item):not(.btn-remove-outline):not(.skill-chip-remove):not([id^="add-"]),
+.repeatable-item button[type="button"]:not(.btn-remove-item):not(.btn-remove-outline):not([id^="add-"]) {
+  border: none !important;
+  outline: none !important;
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08) !important;
+}
+
+/* 2. Replace black borders on all section containers with the aqua-mint accent (#85CED1) */
+.step-card,
+.feature-card,
+.tips-banner,
+.warning-banner,
+.privacy-notice,
+.policy-contact,
+.industry-option,
+.radio-card,
+.builder-aside-card,
+.cv-paper {
+  border: 2px solid #85CED1 !important;
+}
+
+/* Keep the bottom shadow harmonious with the aqua-mint border */
+.step-card,
+.feature-card {
+  box-shadow: 4px 4px 0 rgba(133, 206, 209, 0.45) !important;
+}
+
+/* Also soften the Suggested Skills / Subjects inner box border to match */
+.step-card > div[style*="border"],
+.repeatable-item div[style*="border"] {
+  border-color: #85CED1 !important;
+}
