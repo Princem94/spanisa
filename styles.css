@@ -3216,3 +3216,54 @@ button[style*="#F4C44E"]:hover {
   box-shadow: none !important;
   transform: translateY(-1px);
 }
+
+/* ==========================================================================
+   53. UNIFY ALL "+ ADD ..." BUTTONS & "ATS-FRIENDLY" BADGE TO BORDERLESS GOLD (v78)
+   ========================================================================== */
+#add-education-btn,
+#add-experience-btn,
+#add-language-btn,
+.btn-outline-dashed,
+[id^="add-"][id$="-btn"],
+#education-list button[type="button"]:not(.btn-remove-item):not([class*="chip"]),
+.step-card > button[type="button"]:not(.btn-secondary#back-to-step-1):not(.btn-primary),
+#step-4 .step-card span[style*="border"],
+#step-4 .step-card .badge,
+#step-4 .step-card [class*="badge"],
+#step-4 .step-card [class*="pill"],
+#step-4 .step-card [class*="tag"] {
+  background: #D4A843 !important;
+  background-color: #D4A843 !important;
+  color: #1C1917 !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+  font-weight: 800 !important;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+/* Keep the "ATS-Friendly" badge pill-shaped while inheriting borderless #D4A843 gold */
+#step-4 .step-card [class*="badge"],
+#step-4 .step-card [class*="pill"],
+#step-4 .step-card [class*="tag"] {
+  border-radius: 999px !important;
+  padding: 0.28rem 0.75rem !important;
+}
+
+#add-education-btn:hover,
+#add-education-btn:focus-visible,
+#add-experience-btn:hover,
+#add-experience-btn:focus-visible,
+#add-language-btn:hover,
+#add-language-btn:focus-visible,
+.btn-outline-dashed:hover,
+.btn-outline-dashed:focus-visible,
+[id^="add-"][id$="-btn"]:hover,
+#education-list button[type="button"]:not(.btn-remove-item):not([class*="chip"]):hover {
+  background: #E2B857 !important;
+  background-color: #E2B857 !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: translateY(-1px);
+}
