@@ -3619,3 +3619,16 @@ ul.skill-chip-list > li.skill-chip > button.skill-chip-remove {
 .feature-card .feature-icon {
   color: #BF112B !important;
 }
+
+/* ==========================================================================
+   62. ADD HEADSPACE BETWEEN HEADER BORDER & STEP NAVIGATION PILLS (v96)
+   ========================================================================== */
+.builder-shell {
+  padding-top: 1.5rem !important;
+}
+
+@media (min-width: 992px) {
+  .builder-shell {
+    padding-top: 2rem !important;
+  }
+}
