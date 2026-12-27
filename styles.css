@@ -3493,3 +3493,55 @@ button.btn-primary:hover,
 .tips-header h2 {
   color: #111111 !important;
 }
+
+
+/* ==========================================================================
+   59. BORDERLESS SKILLS SUGGESTION BOX & SEPARATE REMOVABLE SKILL CHIPS (v84)
+   ========================================================================== */
+.step-card > div[style*="border"],
+.repeatable-item div[style*="border"],
+.skills-suggestions-box,
+#skills-suggestions-container {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Individual removable skill chips below the Core Skills textarea */
+.skill-chips-row,
+#skills-chips-container {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 0.45rem !important;
+  margin-top: 0.65rem !important;
+}
+
+.skill-chip,
+.skill-chips-row > span,
+#skills-chips-container > span {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.45rem !important;
+  padding: 0.38rem 0.78rem !important;
+  background-color: #EFE7D6 !important;
+  color: #111111 !important;
+  border: none !important;
+  border-radius: 999px !important;
+  font-size: 0.85rem !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+}
+
+.skill-chip-remove,
+.skill-chips-row button,
+#skills-chips-container button {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #BF112B !important;
+  font-size: 1rem !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  padding: 0 0.15rem !important;
+  cursor: pointer !important;
+}

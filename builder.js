@@ -2806,3 +2806,162 @@ document.addEventListener('click', (e) => {
     setTimeout(scanAndApply, 50);
   });
 })();
+
+
+// ============================================================================
+// SEPARATE REMOVABLE SKILL CHIPS + CLEAN 2ND-TAP DESELECT (v84)
+// ============================================================================
+(function fixSeparateSkillChipsAndToggle() {
+  function parseSkills(raw) {
+    return String(raw || '')
+      .split(/\r?\n|,+/)
+      .map(function(s) { return s.trim(); })
+      .filter(Boolean);
+  }
+
+  function formatSkills(list) {
+    return list.join('\n');
+  }
+
+  function findSkillsInput() {
+    return document.getElementById('skills-input') ||
+           document.querySelector('textarea[name="skills"], input[name="skills"]');
+  }
+
+  function findChipsHost(inputEl) {
+    if (!inputEl) return null;
+    var host = document.getElementById('skills-chips-container') ||
+               document.querySelector('.skill-chips-row');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'skills-chips-container';
+      host.className = 'skill-chips-row';
+      inputEl.insertAdjacentElement('afterend', host);
+    }
+    return host;
+  }
+
+  function renderSeparateChipsAndSyncPills() {
+    var inputEl = findSkillsInput();
+    if (!inputEl) return;
+    var skills = parseSkills(inputEl.value);
+    var lowerSet = new Set(skills.map(function(s) { return s.toLowerCase(); }));
+
+    // Render each skill in its own separate pill with its own X button
+    var host = findChipsHost(inputEl);
+    if (host) {
+      host.innerHTML = '';
+      skills.forEach(function(skill, idx) {
+        var chip = document.createElement('span');
+        chip.className = 'skill-chip';
+
+        var label = document.createElement('span');
+        label.textContent = skill;
+
+        var removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'skill-chip-remove';
+        removeBtn.setAttribute('aria-label', 'Remove ' + skill);
+        removeBtn.textContent = '×';
+        removeBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var next = parseSkills(inputEl.value).filter(function(_, i) { return i !== idx; });
+          inputEl.value = formatSkills(next);
+          inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+          inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+          renderSeparateChipsAndSyncPills();
+        });
+
+        chip.appendChild(label);
+        chip.appendChild(removeBtn);
+        host.appendChild(chip);
+      });
+    }
+
+    // Sync active/inactive state of suggested skill pills
+    var card = inputEl.closest('.step-card');
+    if (card) {
+      var suggBox = card.querySelector('div[style*="background"]');
+      if (suggBox) {
+        suggBox.style.setProperty('border', 'none', 'important');
+        suggBox.querySelectorAll('button[type="button"]').forEach(function(btn) {
+          var txt = (btn.textContent || '').trim();
+          if (!txt) return;
+          var isSelected = lowerSet.has(txt.toLowerCase());
+          if (isSelected) {
+            btn.classList.add('active', 'is-selected');
+            btn.style.setProperty('background-color', '#1C1917', 'important');
+            btn.style.setProperty('color', '#FFFFFF', 'important');
+          } else {
+            btn.classList.remove('active', 'is-selected');
+            btn.style.setProperty('background-color', '#FFFFFF', 'important');
+            btn.style.setProperty('color', '#111111', 'important');
+          }
+        });
+      }
+    }
+  }
+
+  function initSkillToggleOverride() {
+    var inputEl = findSkillsInput();
+    if (!inputEl) return;
+
+    // Normalize any existing comma-separated skills into one-per-line immediately
+    var initial = parseSkills(inputEl.value);
+    if (initial.length > 0 && inputEl.value.indexOf(',') !== -1) {
+      inputEl.value = formatSkills(initial);
+    }
+
+    inputEl.addEventListener('input', renderSeparateChipsAndSyncPills);
+
+    // Intercept clicks on Suggested Skills pills in capture phase so 1st tap adds & 2nd tap cleanly deselects
+    var card = inputEl.closest('.step-card');
+    if (card) {
+      card.addEventListener('click', function(e) {
+        var btn = e.target.closest('button[type="button"]');
+        if (!btn) return;
+        if (btn.classList.contains('skill-chip-remove')) return;
+        if (btn.closest('#skills-chips-container') || btn.closest('.skill-chips-row')) return;
+
+        var suggBox = btn.closest('div[style*="background"]');
+        if (!suggBox) return;
+
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        var skillName = (btn.textContent || '').trim();
+        if (!skillName) return;
+
+        var current = parseSkills(inputEl.value);
+        var existingIdx = current.findIndex(function(s) {
+          return s.toLowerCase() === skillName.toLowerCase();
+        });
+
+        if (existingIdx !== -1) {
+          // 2nd click -> deselect / remove!
+          current.splice(existingIdx, 1);
+        } else {
+          // 1st click -> add!
+          current.push(skillName);
+        }
+
+        inputEl.value = formatSkills(current);
+        inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+        inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+        renderSeparateChipsAndSyncPills();
+      }, true);
+    }
+
+    renderSeparateChipsAndSyncPills();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSkillToggleOverride);
+  } else {
+    initSkillToggleOverride();
+  }
+  document.addEventListener('click', function() {
+    setTimeout(renderSeparateChipsAndSyncPills, 60);
+  });
+})();
