@@ -3599,3 +3599,23 @@ ul.skill-chip-list > li.skill-chip > button.skill-chip-remove {
   background-color: #1C1917 !important;
   color: #FFFFFF !important;
 }
+
+/* ==========================================================================
+   61. MATCH .feature-card STYLING TO "SAVED PRIVATELY..." CALLOUT (#85CED1, v95)
+   ========================================================================== */
+.feature-card {
+  background-color: #85CED1 !important;
+  border: 2px solid #85CED1 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  color: #111111 !important;
+}
+
+.feature-card h3,
+.feature-card p {
+  color: #111111 !important;
+}
+
+.feature-card .feature-icon {
+  color: #BF112B !important;
+}

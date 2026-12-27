@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spanisa-v94';
+const CACHE_NAME = 'spanisa-v95';
 
 const ASSETS_TO_CACHE = [
   './',
