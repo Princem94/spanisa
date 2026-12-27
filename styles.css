@@ -3128,3 +3128,23 @@ button.btn-primary {
   border-radius: 10px !important;
   margin: 0 !important;
 }
+
+/* ==========================================================================
+   50. HIGH-CONTRAST VISIBLE YEARS & DATES ACROSS ALL PALETTES & DARK SIDEBARS (v75)
+   ========================================================================== */
+.sp-side .cv-entry-date,
+.sp-split-cols .sp-side .cv-entry-date,
+.sp-banner .cv-entry-date {
+  color: var(--sp-acc, #F4C44E) !important;
+  font-weight: 700 !important;
+  opacity: 0.95 !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+/* Keep dates crisp on warm cream Pro Sidebar & main light columns */
+.sp-grid-sidebar .sp-side .cv-entry-date,
+.sp-main .cv-entry-date {
+  color: var(--sp-pri, #374151) !important;
+  font-weight: 700 !important;
+}
