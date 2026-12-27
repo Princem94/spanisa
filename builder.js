@@ -349,21 +349,12 @@ document.addEventListener('DOMContentLoaded', () => {
    * @param {string} rawText
    * @returns {string[]}
    */
-  function parseSkills(raw) {
-    const parts = String(raw || '').split(/?
-|,(?![^(]*\))/);
-    const seen = new Set();
-    const out = [];
-    for (const part of parts) {
-      const clean = part.trim();
-      if (!clean) continue;
-      const key = clean.toLowerCase();
-      if (!seen.has(key)) {
-        seen.add(key);
-        out.push(clean);
-      }
-    }
-    return out;
+  function parseSkills(rawText) {
+    const lines = rawText
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
+    return Array.from(new Set(lines));
   }
 
   /**
@@ -2089,7 +2080,7 @@ document.addEventListener('change', (e) => {
     wrap.innerHTML = `<div class="tr-nsc-panel"><span class="tr-panel-title">Suggested subjects for Grade 12 (NSC):</span><div class="tr-chip-list">${NSC.map((n) => `<button type="button" class="tr-chip" data-n="${n}">${n}</button>`).join('')}</div></div><div class="tr-head"><span>Subject / Module</span><span>Grade (opt.)</span><span></span></div><div class="tr-grid"></div><button type="button" class="btn-secondary tr-add-btn" style="margin-top:0.4rem;padding:0.35rem 0.65rem;font-size:0.8rem;">+ Add subject / module</button>`;
     const grid = wrap.querySelector('.tr-grid');
 
-    (ta.value || '').split(/\r?\n|,(?![^(]*\))/).map(l => l.trim()).filter(Boolean).forEach((l) => {
+    (ta.value || '').split('\n').map(l => l.trim()).filter(Boolean).forEach((l) => {
       const p = l.split('|').map(x => x.trim());
       if (p.length >= 3) addRow(grid, ta, wrap, p[1] || p[0], p[2] || '');
       else addRow(grid, ta, wrap, p[0] || '', p[1] || '');
@@ -2132,7 +2123,7 @@ document.addEventListener('change', (e) => {
     const isAts = paper.classList.contains('template-ats');
     paper.querySelectorAll('p, div').forEach((el) => {
       if (el.children.length > 0 || !(el.textContent || '').includes('|')) return;
-      const lines = el.textContent.split(/\r?\n|,(?![^(]*\))/).map(l => l.trim()).filter(Boolean);
+      const lines = el.textContent.split('\n').map(l => l.trim()).filter(Boolean);
       if (!lines.length) return;
       if (isAts) {
         el.textContent = lines.map(l => l.split('|').map(x => x.trim()).filter(Boolean).join(': ')).join(' • ');
@@ -2815,7 +2806,3 @@ document.addEventListener('click', (e) => {
     setTimeout(scanAndApply, 50);
   });
 })();
-
-
-
-
