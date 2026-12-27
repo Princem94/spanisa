@@ -3315,3 +3315,69 @@ input[type="file"]::file-selector-button:hover {
   box-shadow: none !important;
   transform: translateY(-1px) !important;
 }
+
+/* ==========================================================================
+   55. CLEAN CREAM & WHITE TONAL INTERACTION (NO BLACK BORDERS ON INPUTS/CARDS, v80)
+   ========================================================================== */
+/* White inputs on cream/white cards: borderless tonal surface with subtle warm shadow */
+.text-input,
+.textarea-input,
+.select-input,
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+textarea,
+select {
+  background-color: #FFFFFF !important;
+  border: 1px solid rgba(28, 25, 23, 0.12) !important;
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.05) !important;
+  border-radius: 10px !important;
+}
+
+/* Inputs inside white cards (like Personal Details, Summary, Skills, Custom Industry) sit on warm cream so white & cream contrast cleanly */
+.step-card > .form-stack .text-input,
+.step-card > .form-group .text-input,
+.step-card > .form-group .textarea-input,
+.custom-industry-group .text-input {
+  background-color: #FAF7F0 !important;
+  border: 1px solid rgba(28, 25, 23, 0.1) !important;
+}
+
+/* Repeatable cream blocks (Education 1, Experience 1, Language 1, Leadership, etc.) inside white cards */
+.repeatable-item {
+  background-color: #FAF7F0 !important;
+  border: none !important;
+  box-shadow: inset 0 0 0 1px rgba(28, 25, 23, 0.08) !important;
+  border-radius: 12px !important;
+}
+
+/* Inputs inside cream .repeatable-item blocks stay pure white (#FFFFFF) for crisp cream-on-white contrast */
+.repeatable-item .text-input,
+.repeatable-item .textarea-input,
+.repeatable-item .select-input,
+.repeatable-item input,
+.repeatable-item textarea,
+.repeatable-item select {
+  background-color: #FFFFFF !important;
+  border: none !important;
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.06) !important;
+}
+
+/* Keep clear focus indicator for keyboard & accessibility users */
+.text-input:focus,
+.textarea-input:focus,
+.select-input:focus,
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid #D4A843 !important;
+  outline-offset: 1px !important;
+  box-shadow: 0 2px 8px rgba(212, 168, 67, 0.22) !important;
+}
+
+/* Keep clear red highlight if a required field is left empty */
+.input-invalid {
+  outline: 2px solid #BF112B !important;
+  box-shadow: 0 2px 8px rgba(191, 17, 43, 0.18) !important;
+}
