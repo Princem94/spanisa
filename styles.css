@@ -3175,3 +3175,44 @@ button.btn-primary {
     line-height: 1.2 !important;
   }
 }
+
+
+/* ==========================================================================
+   52. UNIFY ALL GOLDEN BUTTONS ACROSS ALL STEPS TO MATCH "EDIT MY DETAILS" (v77)
+   ========================================================================== */
+#edit-details-btn,
+.sp-gold-edit-btn,
+.btn-gold-add,
+#export-cv-backup-btn,
+[id^="add-"][id$="-btn"].btn-gold-add,
+button[style*="#F4C430"],
+button[style*="#F4C44E"],
+button[style*="rgb(244, 196, 48)"],
+button[style*="rgb(244, 196, 78)"] {
+  background: #D4A843 !important;
+  background-color: #D4A843 !important;
+  color: #1C1917 !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+  font-weight: 800 !important;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+#edit-details-btn:hover,
+#edit-details-btn:focus-visible,
+.sp-gold-edit-btn:hover,
+.sp-gold-edit-btn:focus-visible,
+.btn-gold-add:hover,
+.btn-gold-add:focus-visible,
+#export-cv-backup-btn:hover,
+#export-cv-backup-btn:focus-visible,
+button[style*="#F4C430"]:hover,
+button[style*="#F4C44E"]:hover {
+  background: #E2B857 !important;
+  background-color: #E2B857 !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: translateY(-1px);
+}
