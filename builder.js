@@ -2080,7 +2080,7 @@ document.addEventListener('change', (e) => {
     wrap.innerHTML = `<div class="tr-nsc-panel"><span class="tr-panel-title">Suggested subjects for Grade 12 (NSC):</span><div class="tr-chip-list">${NSC.map((n) => `<button type="button" class="tr-chip" data-n="${n}">${n}</button>`).join('')}</div></div><div class="tr-head"><span>Subject / Module</span><span>Grade (opt.)</span><span></span></div><div class="tr-grid"></div><button type="button" class="btn-secondary tr-add-btn" style="margin-top:0.4rem;padding:0.35rem 0.65rem;font-size:0.8rem;">+ Add subject / module</button>`;
     const grid = wrap.querySelector('.tr-grid');
 
-    (ta.value || '').split('\n').map(l => l.trim()).filter(Boolean).forEach((l) => {
+    (ta.value || '').split(/\r?\n|,(?![^(]*\))/).map(l => l.trim()).filter(Boolean).forEach((l) => {
       const p = l.split('|').map(x => x.trim());
       if (p.length >= 3) addRow(grid, ta, wrap, p[1] || p[0], p[2] || '');
       else addRow(grid, ta, wrap, p[0] || '', p[1] || '');
@@ -2123,7 +2123,7 @@ document.addEventListener('change', (e) => {
     const isAts = paper.classList.contains('template-ats');
     paper.querySelectorAll('p, div').forEach((el) => {
       if (el.children.length > 0 || !(el.textContent || '').includes('|')) return;
-      const lines = el.textContent.split('\n').map(l => l.trim()).filter(Boolean);
+      const lines = el.textContent.split(/\r?\n|,(?![^(]*\))/).map(l => l.trim()).filter(Boolean);
       if (!lines.length) return;
       if (isAts) {
         el.textContent = lines.map(l => l.split('|').map(x => x.trim()).filter(Boolean).join(': ')).join(' • ');
@@ -2963,5 +2963,86 @@ document.addEventListener('click', (e) => {
   }
   document.addEventListener('click', function() {
     setTimeout(renderSeparateChipsAndSyncPills, 60);
+  });
+})();
+
+
+// ============================================================================
+// OVERRIDE EXISTING CHIP CONTAINER WITH SEPARATE #85CED1 CHIPS (v85)
+// ============================================================================
+(function enforceSeparateAquaSkillChips() {
+  function splitSkillsSmart(raw) {
+    return String(raw || '')
+      .split(/\r?\n|,(?![^(]*\))/)
+      .map(function(s) { return s.trim(); })
+      .filter(Boolean);
+  }
+
+  function renderAllSkillChipContainers() {
+    var inputEl = document.getElementById('skills-input') ||
+                  document.querySelector('textarea[name="skills"], input[name="skills"]');
+    if (!inputEl) return;
+
+    var card = inputEl.closest('.step-card');
+    if (!card) return;
+
+    // Remove any duplicate chip containers so only one clean container sits directly after the textarea
+    var containers = Array.from(card.querySelectorAll('#skills-chips-container, .skill-chips-row, [id*="skill"][id*="chip"], [class*="skill"][class*="chip"]'))
+      .filter(function(el) { return el.tagName === 'DIV'; });
+
+    var host = containers[0];
+    for (var i = 1; i < containers.length; i++) {
+      containers[i].remove();
+    }
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'skills-chips-container';
+      host.className = 'skill-chips-row';
+      inputEl.insertAdjacentElement('afterend', host);
+    }
+
+    var skills = splitSkillsSmart(inputEl.value);
+    host.innerHTML = '';
+
+    skills.forEach(function(skill, idx) {
+      var chip = document.createElement('span');
+      chip.className = 'skill-chip';
+
+      var lbl = document.createElement('span');
+      lbl.textContent = skill;
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'skill-chip-remove';
+      btn.setAttribute('aria-label', 'Remove ' + skill);
+      btn.textContent = '×';
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var updated = splitSkillsSmart(inputEl.value).filter(function(_, j) { return j !== idx; });
+        inputEl.value = updated.join('\n');
+        inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+        inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+        renderAllSkillChipContainers();
+      });
+
+      chip.appendChild(lbl);
+      chip.appendChild(btn);
+      host.appendChild(chip);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderAllSkillChipContainers);
+  } else {
+    renderAllSkillChipContainers();
+  }
+  document.addEventListener('input', function(e) {
+    if (e.target && (e.target.id === 'skills-input' || e.target.name === 'skills')) {
+      setTimeout(renderAllSkillChipContainers, 10);
+    }
+  });
+  document.addEventListener('click', function() {
+    setTimeout(renderAllSkillChipContainers, 80);
   });
 })();

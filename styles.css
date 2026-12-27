@@ -3545,3 +3545,56 @@ button.btn-primary:hover,
   padding: 0 0.15rem !important;
   cursor: pointer !important;
 }
+
+
+/* ==========================================================================
+   60. SEPARATE RENDERED SKILL CHIPS IN AQUA-MINT (#85CED1, MATCHING "TIPS", v85)
+   ========================================================================== */
+#skills-chips-container,
+.skill-chips-row,
+[id*="skill"][id*="chip"],
+[class*="skill"][class*="chip"] {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 0.45rem !important;
+  margin-top: 0.65rem !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.skill-chip,
+.skill-chips-row > span,
+#skills-chips-container > span,
+[id*="skill"][id*="chip"] > span,
+[class*="skill"][class*="chip"] > span {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.45rem !important;
+  width: auto !important;
+  padding: 0.4rem 0.8rem !important;
+  background-color: #85CED1 !important;
+  color: #111111 !important;
+  border: none !important;
+  border-radius: 999px !important;
+  font-size: 0.85rem !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  box-shadow: none !important;
+}
+
+.skill-chip-remove,
+.skill-chips-row button,
+#skills-chips-container button,
+[id*="skill"][id*="chip"] button,
+[class*="skill"][class*="chip"] button {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #111111 !important;
+  font-size: 1rem !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  padding: 0 0.15rem !important;
+  cursor: pointer !important;
+}
