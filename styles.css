@@ -3148,3 +3148,30 @@ button.btn-primary {
   color: var(--sp-pri, #374151) !important;
   font-weight: 700 !important;
 }
+
+/* ==========================================================================
+   51. MATCH DATES TO EXACT .cv-name ("Thembelani Sithole") COLOR + NAME FIT (v76)
+   ========================================================================== */
+.sp-split-cols .sp-side .cv-name,
+.sp-side .cv-name {
+  color: var(--sp-acc, #E5B95C) !important;
+}
+
+.sp-split-cols .sp-side .cv-entry-date,
+.sp-side .cv-entry-date,
+.sp-banner .cv-entry-date {
+  color: var(--sp-acc, #E5B95C) !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+  filter: none !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+/* Keep "Thembelani" on one clean line in Asymmetric Studio Split mobile preview */
+@media (max-width: 600px) {
+  .sp-split-cols .sp-side .cv-name {
+    font-size: 0.92rem !important;
+    line-height: 1.2 !important;
+  }
+}
