@@ -2808,8 +2808,10 @@ document.addEventListener('click', (e) => {
 })();
 
 
+
+
 // ============================================================================
-// SYNC DARK HIGHLIGHT ON SELECTED SUGGESTED SKILL PILLS (CORE SKILLS ONLY, v92)
+// SYNC DARK HIGHLIGHT ON SELECTED SUGGESTED SKILL PILLS (CORE SKILLS ONLY, v93)
 // ============================================================================
 (function syncCoreSkillsPillHighlight() {
   function getSkillSet(raw) {
@@ -2835,6 +2837,15 @@ document.addEventListener('click', (e) => {
       var isOn = selected.has(label);
       btn.classList.toggle('is-selected', isOn);
       btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+      if (isOn) {
+        btn.style.setProperty('background', '#1C1917', 'important');
+        btn.style.setProperty('background-color', '#1C1917', 'important');
+        btn.style.setProperty('color', '#FFFFFF', 'important');
+      } else {
+        btn.style.setProperty('background', '#FFFFFF', 'important');
+        btn.style.setProperty('background-color', '#FFFFFF', 'important');
+        btn.style.setProperty('color', '#1C1917', 'important');
+      }
     });
   }
 
