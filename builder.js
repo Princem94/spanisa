@@ -2769,3 +2769,40 @@ document.addEventListener('click', (e) => {
     setupFloatersAndEditBtn();
   }
 })();
+
+
+// ============================================================================
+// SYNC BORDERLESS HERITAGE GOLD (#D4A843) ON DYNAMIC ADD BUTTONS & ATS BADGE (v78)
+// ============================================================================
+(function syncGoldAddButtonsAndBadges() {
+  function applyGoldStyle(el) {
+    el.style.setProperty('background', '#D4A843', 'important');
+    el.style.setProperty('background-color', '#D4A843', 'important');
+    el.style.setProperty('color', '#1C1917', 'important');
+    el.style.setProperty('border', 'none', 'important');
+    el.style.setProperty('box-shadow', 'none', 'important');
+    el.style.setProperty('font-weight', '800', 'important');
+  }
+
+  function scanAndApply() {
+    document.querySelectorAll('button, span').forEach(function(el) {
+      const txt = (el.textContent || '').trim();
+      if (el.tagName === 'BUTTON' && /^\+\s*Add/i.test(txt)) {
+        applyGoldStyle(el);
+        el.style.setProperty('border-radius', '10px', 'important');
+      } else if (el.tagName === 'SPAN' && /^ATS-Friendly$/i.test(txt)) {
+        applyGoldStyle(el);
+        el.style.setProperty('border-radius', '999px', 'important');
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scanAndApply);
+  } else {
+    scanAndApply();
+  }
+  document.addEventListener('click', function() {
+    setTimeout(scanAndApply, 50);
+  });
+})();
